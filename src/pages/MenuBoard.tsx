@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type MenuCategory, type MenuItem } from '../api';
 import { BRAND } from '../config';
-import { menuPhoto, prices } from '../menu';
+import { extrasLine, menuPhoto, prices } from '../menu';
 
 /**
  * Tableaux menu (TV) : les cafés chauds en vignettes, les boissons fraîches en colonnes sur deux écrans
@@ -73,6 +73,8 @@ export default function MenuBoard() {
       ) : (
         <p className="board__empty">Menu bientôt disponible</p>
       )}
+
+      {extrasLine(menu) && <p className="board__extras">Supplément : {extrasLine(menu)}</p>}
 
       <button className="tv__fullscreen" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})} aria-label="Plein écran">⛶</button>
     </div>

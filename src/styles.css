@@ -1187,7 +1187,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .board-sec__name small { display: block; font-size: 2.1vh; font-weight: 400; color: var(--muted); }
 .board-sec .board-price__pill b { font-size: 3.2vh; }
 .board-sec__photos { display: flex; gap: 0.6vw; margin-top: auto; padding-top: 1.4vh; min-height: 0; }
-.board-sec__photos img { flex: 1 1 0; min-width: 0; max-width: 9vw; height: 13vh; object-fit: cover; border-radius: 1.2vh; border: 0.25vh solid var(--copper); box-shadow: 0 1vh 2vh rgba(11, 37, 69, 0.2); }
+.board-sec__photos img { flex: 1 1 0; min-width: 0; max-width: 9vw; height: 12vh; object-fit: cover; border-radius: 1.2vh; border: 0.25vh solid var(--copper); box-shadow: 0 1vh 2vh rgba(11, 37, 69, 0.2); }
 .board__sections--5 > :nth-child(n + 4) .board-sec__photos img { flex: 0 0 calc(33% - 0.6vw); max-width: none; height: 12vh; }
 .board .tv__fullscreen { color: var(--accent); border-color: rgba(11, 37, 69, 0.3); }
 
@@ -1263,3 +1263,6 @@ a.qr-tile { color: inherit; text-decoration: none; transition: border-color 0.2s
 a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-style: solid; background: rgba(19, 49, 92, 0.04); transform: translateY(-2px); }
 .qr-tile__url { text-decoration: underline; text-underline-offset: 3px; }
 @media print { a.qr-tile { transform: none !important; } .qr-tile__url { text-decoration: none; } }
+/* Suppléments (bouteille d'eau…) en bas des écrans TV */
+.board__extras { flex: none; margin: 0 auto 0.6vh; padding: 0.6vh 2.2vh; border-radius: 999px; background: var(--accent); color: var(--accent-on-dark); font-size: 2.6vh; font-weight: 800; letter-spacing: 0.02em; position: relative; z-index: 1; }
+.mscreen__extras { position: absolute; left: 4vw; bottom: 2.4vh; margin: 0; color: var(--accent-on-dark); font-size: clamp(0.9rem, min(1.5vw, 2.6vh), 1.9rem); font-weight: 700; }

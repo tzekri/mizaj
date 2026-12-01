@@ -47,5 +47,14 @@ export function prices(item: Pick<MenuItem, 'price' | 'price2' | 'priceLabels'>)
 export const priceText = (item: Pick<MenuItem, 'price' | 'price2' | 'priceLabels'>) =>
   `${prices(item).map((p) => p.price).join(' / ')} DH`;
 
+/** Catégorie des suppléments (bouteille d'eau…) : en bas des écrans TV plutôt qu'en tableau à part. */
+export const EXTRAS = 'extras';
+
+/** Ligne des suppléments pour les écrans TV : « Bouteille d’eau +2 DH · … », ou null s'il n'y en a pas. */
+export function extrasLine(menu: MenuCategory[] | null): string | null {
+  const items = menu?.find((c) => c.slug === EXTRAS)?.items ?? [];
+  return items.length ? items.map((i) => `${i.name} +${prices(i).map((p) => p.price).join(' / ')} DH`).join(' · ') : null;
+}
+
 /** Photo d'un produit ou d'une catégorie : identifiant Unsplash ou adresse https complète. */
 export const menuPhoto = (photo: string, w = 1200) => (photo.startsWith('http') ? photo : img(photo, w));

@@ -100,10 +100,10 @@ class MenuSeederTest {
 		assertFalse(tea.isVisible());
 		assertFalse(pastries.isVisible());
 		assertTrue(coffee.isVisible() && hot.isVisible());
-		// Nouvelles boissons, au prix du tableau ; une boisson existante absente n'est pas recréée à 0 DH
-		assertEquals(List.of("Double Espresso", "Chocolat chaud", "Chocolat fondu", "Pistachio Latte", "Ubé Latte"),
+		// Nouvelles boissons, au prix du tableau ; une boisson existante absente n'est pas recréée à 0 DH ; puis le supplément eau
+		assertEquals(List.of("Double Espresso", "Chocolat chaud", "Chocolat fondu", "Pistachio Latte", "Ubé Latte", "Bouteille d’eau"),
 				created.stream().map(MenuItem::getName).toList());
-		assertEquals(List.of(14, 12, 18, 24, 30), created.stream().map(MenuItem::getPrice).toList());
+		assertEquals(List.of(14, 12, 18, 24, 30, 2), created.stream().map(MenuItem::getPrice).toList());
 		assertEquals(mocaccino.getPhoto(), created.get(1).getPhoto());
 	}
 
@@ -206,5 +206,27 @@ class MenuSeederTest {
 		assertEquals(25, signature.getPrice());
 		assertEquals(24, spanish.getPrice());
 		assertEquals(7, espresso.getPrice());
+	}
+
+	@Test
+	void waterBottleExtraIsAddedOnceAtTheEndOfTheMenu() {
+		MenuCategoryRepository categories = mock(MenuCategoryRepository.class);
+		MenuItemRepository items = mock(MenuItemRepository.class);
+		AppSettingRepository settings = mock(AppSettingRepository.class);
+		when(categories.findAllByOrderBySortOrderAscIdAsc()).thenReturn(List.of(category("coffee", 0), category("milkshake", 6)));
+		when(categories.save(any())).thenAnswer(a -> a.getArgument(0));
+		List<MenuItem> saved = new ArrayList<>();
+		when(items.save(any())).thenAnswer(a -> { saved.add(a.getArgument(0)); return a.getArgument(0); });
+		new MenuSeeder(categories, items, new ObjectMapper(), settings).addWaterExtra();
+		assertEquals(1, saved.size());
+		MenuItem water = saved.get(0);
+		assertEquals("Bouteille d’eau", water.getName());
+		assertEquals(2, water.getPrice());
+		assertEquals("extras", water.getCategory().getSlug());
+		assertEquals(7, water.getCategory().getSortOrder());
+
+		when(settings.existsById(MenuSeeder.WATER_EXTRA_2026_12)).thenReturn(true);
+		new MenuSeeder(categories, items, new ObjectMapper(), settings).addWaterExtra();
+		assertEquals(1, saved.size());
 	}
 }

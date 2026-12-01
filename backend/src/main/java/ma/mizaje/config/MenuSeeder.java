@@ -59,6 +59,7 @@ public class MenuSeeder implements ApplicationRunner {
 			applyHotBoardPrices();
 			applyOwnPhotos();
 			applyColdBoardPrices();
+			addWaterExtra();
 			return;
 		}
 		List<SeedCategory> seed;
@@ -86,7 +87,45 @@ public class MenuSeeder implements ApplicationRunner {
 		applyHotBoardPrices();
 		applyOwnPhotos();
 		applyColdBoardPrices();
+		addWaterExtra();
 	}
+
+	/** Drapeau en base : supplément bouteille d'eau (décembre 2026), une seule fois. */
+	static final String WATER_EXTRA_2026_12 = "menu.water-extra.2026-12";
+	/** Catégorie des suppléments : affichée sur le menu et en bas des tableaux TV. */
+	static final String EXTRAS = "extras";
+
+	/**
+	 * Catégorie « Suppléments » en fin de menu, avec la bouteille d'eau à 2 DH ajoutée à une boisson. Une seule fois : le prix
+	 * ou d'autres suppléments se gèrent ensuite dans l'administration.
+	 */
+	void addWaterExtra() {
+		if (settings.existsById(WATER_EXTRA_2026_12)) {
+			return;
+		}
+		settings.save(new AppSetting(WATER_EXTRA_2026_12, "done"));
+		List<MenuCategory> all = categories.findAllByOrderBySortOrderAscIdAsc();
+		MenuCategory extras = all.stream().filter(c -> c.getSlug().equals(EXTRAS)).findFirst().orElse(null);
+		if (extras == null) {
+			int last = all.stream().mapToInt(MenuCategory::getSortOrder).max().orElse(-1);
+			extras = new MenuCategory(EXTRAS, last + 1);
+			extras.update("Les", "Suppléments", "إضافات", MenuTone.CREAM, WATER_PHOTO, true);
+			categories.save(extras);
+		}
+		MenuCategory category = extras;
+		// Catégorie déjà là (créée à la main) : la bouteille n'est ajoutée que si elle n'y est pas déjà
+		boolean exists = category.getId() != null && items.findAll().stream()
+				.anyMatch(i -> category.getId().equals(i.getCategory().getId()) && i.getName().equals(WATER));
+		if (!exists) {
+			MenuItem water = new MenuItem(category, 0);
+			water.update(WATER, "En supplément avec votre boisson.", 2, null, null, WATER_PHOTO, false, null, true);
+			items.save(water);
+			log.info("Menu : supplément {} ajouté (2 DH)", WATER);
+		}
+	}
+
+	static final String WATER = "Bouteille d’eau";
+	private static final String WATER_PHOTO = "1616118132534-381148898bb4";
 
 	/** Drapeau en base : prix du tableau imposés aux boissons froides (novembre 2026), une seule fois. */
 	static final String COLD_PRICES_2026_11 = "menu.cold-prices.2026-11";

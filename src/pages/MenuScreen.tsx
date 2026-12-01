@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type MenuCategory, type MenuItem } from '../api';
 import { BRAND } from '../config';
-import { menuPhoto, priceText } from '../menu';
+import { EXTRAS, extrasLine, menuPhoto, priceText } from '../menu';
 
 /** Durée d'affichage d'une page du menu. */
 const SLIDE_MS = 12_000;
@@ -37,7 +37,7 @@ export default function MenuScreen() {
   }, []);
 
   const slides = useMemo<Slide[]>(() => {
-    const categories = (menu ?? []).filter((c) => only.length === 0 || only.includes(c.slug));
+    const categories = (menu ?? []).filter((c) => (only.length === 0 ? c.slug !== EXTRAS : only.includes(c.slug)));
     return categories.flatMap((category) => {
       const pages = Math.ceil(category.items.length / ITEMS_PER_PAGE);
       return Array.from({ length: pages }, (_, page) => ({
@@ -56,6 +56,8 @@ export default function MenuScreen() {
   }, [slides.length]);
 
   const slide = slides.length ? slides[index % slides.length] : null;
+
+  const extras = extrasLine(menu);
 
   return (
     <div className="mscreen">
@@ -101,6 +103,7 @@ export default function MenuScreen() {
         </main>
       )}
 
+      {extras && <p className="mscreen__extras">Supplément : {extras}</p>}
       {slides.length > 1 && (
         <nav className="mscreen__dotsnav" aria-hidden>
           {slides.map((s, k) => <i key={k} className={k === index % slides.length ? 'on' : ''} />)}
