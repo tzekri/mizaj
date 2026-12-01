@@ -8,7 +8,7 @@ const SLIDE_MS = 12_000;
 /** Le menu est relu toutes les minutes : un prix changé dans l'administration s'affiche sans toucher à la TV. */
 const REFRESH_MS = 60_000;
 /** Au-delà, une catégorie est coupée en plusieurs pages (lisible de loin). */
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 5;
 
 type Slide = { category: MenuCategory; items: MenuItem[]; page: number; pages: number };
 

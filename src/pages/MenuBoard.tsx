@@ -3,19 +3,24 @@ import { api, type MenuCategory, type MenuItem } from '../api';
 import { BRAND } from '../config';
 import { menuPhoto, prices } from '../menu';
 
-/** Tableaux menu (TV) : les cafés chauds en vignettes, les boissons fraîches en colonnes. */
+/**
+ * Tableaux menu (TV) : les cafés chauds en vignettes, les boissons fraîches en colonnes sur deux écrans
+ * (cafés glacés, puis cocktails et milkshakes) pour garder un texte lisible de loin sur une TV 32 pouces.
+ * « group » est la valeur de ?tableau= : « frais » fait alterner ses deux écrans.
+ */
 const BOARDS = [
-  { id: 'chauds', slugs: ['coffee', 'hot-coffee'], layout: 'cards' },
-  { id: 'frais', slugs: ['ice-coffee', 'ice-trendy', 'frappe', 'cocktail', 'milkshake'], layout: 'sections' },
+  { id: 'chauds', group: 'chauds', slugs: ['coffee', 'hot-coffee'], layout: 'cards' },
+  { id: 'glaces', group: 'frais', slugs: ['ice-coffee', 'ice-trendy', 'frappe'], layout: 'sections' },
+  { id: 'fresh', group: 'frais', slugs: ['cocktail', 'milkshake'], layout: 'sections' },
 ] as const;
-type Board = (typeof BOARDS)[number];
 
-/** Sans ?tableau=…, la TV alterne les deux tableaux. */
-const SWITCH_MS = 25_000;
+/** La TV passe d'un tableau au suivant toutes les 20 secondes. */
+const SWITCH_MS = 20_000;
 /** Le menu est relu toutes les minutes : un prix changé dans l'administration s'affiche tout seul. */
 const REFRESH_MS = 60_000;
 
-const chosen = () => BOARDS.find((b) => b.id === new URLSearchParams(window.location.search).get('tableau')) ?? null;
+/** ?tableau=chauds|frais : seulement ces écrans ; sans paramètre, tous. */
+const chosen = () => new URLSearchParams(window.location.search).get('tableau');
 
 /** Tableau menu Kidima pour la TV du comptoir, à la façon d'un menu board : bleu foncé, or, prix en pastilles. */
 export default function MenuBoard() {
@@ -31,15 +36,16 @@ export default function MenuBoard() {
     return () => clearInterval(t);
   }, []);
 
-  // Tableaux qui ont au moins une catégorie affichée
-  const boards = BOARDS.filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
+  // Tableaux demandés qui ont au moins une catégorie affichée
+  const wanted = BOARDS.filter((b) => b.group === fixed || b.id === fixed);
+  const boards = (wanted.length ? wanted : BOARDS).filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
   useEffect(() => {
-    if (fixed || boards.length < 2) return;
+    if (boards.length < 2) return;
     const t = setInterval(() => setIndex((i) => i + 1), SWITCH_MS);
     return () => clearInterval(t);
-  }, [fixed, boards.length]);
+  }, [boards.length]);
 
-  const board = fixed ?? (boards.length ? boards[index % boards.length] : null);
+  const board = boards.length ? boards[index % boards.length] : null;
   const categories = board ? board.slugs.map((s) => menu?.find((c) => c.slug === s)).filter(Boolean) as MenuCategory[] : [];
 
   return (

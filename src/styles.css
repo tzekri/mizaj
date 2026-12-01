@@ -1004,7 +1004,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .tv__join { background: var(--white); color: var(--ink); border-radius: 2vw; padding: 3vh 2vw; text-align: center; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5); }
 .tv__qr img { width: 100%; max-width: 30vh; margin: 0 auto; image-rendering: pixelated; }
 .tv__join-title { font-size: clamp(1.2rem, 2.4vw, 2.6rem); font-weight: 800; margin: 1.5vh 0 0.5vh; color: var(--accent); }
-.tv__join-sub { margin: 0; color: var(--muted); font-size: clamp(0.8rem, 1.2vw, 1.3rem); }
+.tv__join-sub { margin: 0; color: var(--muted); font-size: clamp(0.9rem, min(1.6vw, 2.8vh), 1.8rem); }
 .tv__offline { margin: 1vh 0 0; color: #b3261e; font-weight: 600; }
 .tv__fullscreen { position: absolute; top: 2vh; right: 2vw; width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background: transparent; color: rgba(255, 255, 255, 0.6); font-size: 1.3rem; }
 .tv--win .tv__digits { color: #5dff9d; text-shadow: 0 0 90px rgba(93, 255, 157, 0.8); animation: k-pulse 1s ease-in-out 6; }
@@ -1115,7 +1115,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .mscreen__logo { width: 6.5vw; min-width: 70px; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.5)); }
 .mscreen__brand { margin: 0; font-weight: 800; font-size: clamp(1rem, 1.8vw, 2.4rem); letter-spacing: 0.02em; }
 .mscreen__slogan { margin: 0; font-family: var(--arabic); color: var(--accent-on-dark); font-size: clamp(0.9rem, 1.5vw, 2rem); }
-.mscreen__slide { flex: 1; min-height: 0; display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 4vw; align-items: center; padding-top: 2vh;
+.mscreen__slide { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 4vw; align-items: center; padding-top: 2vh;
   animation: ad-in 0.7s ease-out; }
 .mscreen__photo { height: 72vh; border-radius: 2vw; overflow: hidden; box-shadow: 0 3vh 6vh rgba(0, 0, 0, 0.45); border: 3px solid rgba(242, 193, 78, 0.5); }
 .mscreen__photo img { width: 100%; height: 100%; object-fit: cover; }
@@ -1124,13 +1124,13 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .mscreen__list h1 small { display: block; margin-top: 1vh; font-family: var(--arabic); font-weight: 400; font-size: 0.5em; color: var(--accent-on-dark); }
 .mscreen__list h1::after { content: ''; display: block; width: 7vw; height: 0.6vh; margin-top: 2vh; border-radius: 1vh; background: var(--brand-line); }
 .mscreen__list { min-width: 0; }
-.mscreen__list ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2vh; }
-.mscreen__line { display: flex; align-items: baseline; gap: 1vw; font-size: clamp(1.1rem, min(2vw, 3.4vh), 2.8rem); font-weight: 700; line-height: 1.3; }
+.mscreen__list ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2vh; }
+.mscreen__line { display: flex; align-items: baseline; gap: 1vw; font-size: clamp(1.1rem, min(2.6vw, 4.4vh), 3.4rem); font-weight: 700; line-height: 1.3; }
 .mscreen__name em { margin-left: 0.8vw; padding: 0.2em 0.6em; border-radius: 999px; background: var(--red); font-style: normal; font-size: 0.45em;
   vertical-align: middle; text-transform: uppercase; letter-spacing: 0.06em; }
 .mscreen__dots { flex: 1; border-bottom: 0.3vh dotted rgba(242, 193, 78, 0.45); transform: translateY(-0.4vh); min-width: 2vw; }
 .mscreen__price { color: var(--accent-on-dark); font-weight: 800; white-space: nowrap; }
-.mscreen__desc { margin: 0.3vh 0 0; font-size: clamp(0.8rem, min(1.1vw, 1.9vh), 1.5rem); line-height: 1.4; color: rgba(255, 255, 255, 0.62);
+.mscreen__desc { margin: 0.3vh 0 0; font-size: clamp(0.9rem, min(1.5vw, 2.6vh), 1.9rem); line-height: 1.4; color: rgba(255, 255, 255, 0.62);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mscreen__more { margin: 2.5vh 0 0; color: rgba(255, 255, 255, 0.55); font-size: clamp(0.8rem, 1vw, 1.3rem); }
 .mscreen__empty { margin: auto; font-size: 2.5vw; color: rgba(255, 255, 255, 0.7); }
@@ -1152,7 +1152,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .board__brand img { height: 11vh; filter: drop-shadow(0 1vh 2vh rgba(11, 37, 69, 0.25)); }
 .board__name { margin: 0; font-size: 6vh; font-weight: 900; letter-spacing: 0.08em; line-height: 1; color: var(--accent); }
 .board__name span { font-family: var(--arabic); font-weight: 400; letter-spacing: 0; margin-left: 0.4em; color: var(--gold-dark); }
-.board__sub { margin: 0.8vh 0 0; font-size: 1.8vh; font-weight: 700; letter-spacing: 0.35em; color: var(--gold-dark); }
+.board__sub { margin: 0.8vh 0 0; font-size: 2.3vh; font-weight: 700; letter-spacing: 0.35em; color: var(--gold-dark); }
 .board__sub span { font-family: var(--arabic); letter-spacing: 0; }
 .board__slogan { grid-column: 3; justify-self: end; margin: 0 2vw 0 0; position: relative; font-family: var(--arabic); font-size: 4.6vh; color: var(--gold-dark); }
 .board__slogan svg { display: block; width: 100%; height: 2vh; }
@@ -1162,17 +1162,17 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 /* Pastilles de prix */
 .board-price { display: inline-flex; flex-direction: column; align-items: center; gap: 0.3vh; flex: none; }
 .board-price__pill { display: inline-flex; align-items: baseline; border-radius: 999px; padding: 0.35vh 0.6vh; background: var(--accent); color: var(--accent-on-dark); }
-.board-price__pill b { padding: 0 0.8vh; font-size: 2.4vh; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.board-price__pill b { padding: 0 0.8vh; font-size: 3.4vh; font-weight: 900; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .board-price__pill b + b { border-left: 0.25vh solid rgba(242, 193, 78, 0.4); }
 .board-price__pill small { margin-left: 0.25em; font-size: 0.55em; font-weight: 800; }
-.board-price__labels { display: flex; gap: 1.6vh; font-size: 1.25vh; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.board-price__labels { display: flex; gap: 1.6vh; font-size: 1.8vh; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 .board-price__labels i { font-style: normal; }
 
 /* Cafés chauds : vignettes sur deux rangées */
 .board__cards { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 2.5vh 1.2vw; padding: 2vh 1vw 2vh; align-items: end; animation: ad-in 0.7s ease-out; }
 .board-card { display: flex; flex-direction: column; align-items: center; gap: 0.9vh; text-align: center; min-width: 0; }
-.board-card img { width: 100%; max-width: 19vh; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 0.4vh solid var(--copper); box-shadow: 0 1.5vh 3vh rgba(11, 37, 69, 0.22); }
-.board-card h2 { margin: 0.4vh 0 0; font-size: 2.2vh; font-weight: 800; text-transform: uppercase; line-height: 1.1; min-height: 2.2em; display: flex; align-items: center; }
+.board-card img { width: 100%; max-width: 17vh; aspect-ratio: 1; object-fit: cover; border-radius: 50%; border: 0.4vh solid var(--copper); box-shadow: 0 1.5vh 3vh rgba(11, 37, 69, 0.22); }
+.board-card h2 { margin: 0.4vh 0 0; font-size: 3vh; font-weight: 800; text-transform: uppercase; line-height: 1.1; min-height: 2.2em; display: flex; align-items: center; }
 
 /* Boissons fraîches : une colonne par catégorie */
 .board__sections { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 3vh 2vw; padding: 1.5vh 1vw 1.5vh; animation: ad-in 0.7s ease-out; }
@@ -1180,14 +1180,14 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .board__sections--5 > :nth-child(n + 4) { grid-column: span 3; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: 1.5vw; }
 .board__sections--5 > :nth-child(n + 4) h2 { grid-column: 1 / -1; }
 .board__sections--5 > :nth-child(n + 4) .board-sec__photos { align-self: center; margin: 0; flex-wrap: wrap; justify-content: center; }
-.board-sec h2 { display: flex; align-items: center; gap: 1vw; margin: 0 0 1.2vh; font-size: 3.1vh; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold-dark); }
+.board-sec h2 { display: flex; align-items: center; gap: 1vw; margin: 0 0 2vh; font-size: 4.6vh; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; color: var(--gold-dark); }
 .board-sec h2::after { content: ''; flex: 1; height: 0.3vh; border-radius: 1vh; background: var(--copper); opacity: 0.8; }
-.board-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7vh; align-content: start; }
-.board-sec li { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 2.1vh; font-weight: 600; line-height: 1.2; }
-.board-sec__name small { display: block; font-size: 1.3vh; font-weight: 400; color: var(--muted); }
-.board-sec .board-price__pill b { font-size: 2vh; }
+.board-sec ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6vh; align-content: start; }
+.board-sec li { display: flex; align-items: center; justify-content: space-between; gap: 1vw; font-size: 3.5vh; font-weight: 600; line-height: 1.2; }
+.board-sec__name small { display: block; font-size: 2.1vh; font-weight: 400; color: var(--muted); }
+.board-sec .board-price__pill b { font-size: 3.2vh; }
 .board-sec__photos { display: flex; gap: 0.6vw; margin-top: auto; padding-top: 1.4vh; min-height: 0; }
-.board-sec__photos img { flex: 1 1 0; min-width: 0; max-width: 8vw; height: 9.5vh; object-fit: cover; border-radius: 1.2vh; border: 0.25vh solid var(--copper); box-shadow: 0 1vh 2vh rgba(11, 37, 69, 0.2); }
+.board-sec__photos img { flex: 1 1 0; min-width: 0; max-width: 9vw; height: 13vh; object-fit: cover; border-radius: 1.2vh; border: 0.25vh solid var(--copper); box-shadow: 0 1vh 2vh rgba(11, 37, 69, 0.2); }
 .board__sections--5 > :nth-child(n + 4) .board-sec__photos img { flex: 0 0 calc(33% - 0.6vw); max-width: none; height: 12vh; }
 .board .tv__fullscreen { color: var(--accent); border-color: rgba(11, 37, 69, 0.3); }
 
@@ -1254,3 +1254,7 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
   .qr-tile { height: 58mm; padding: 4mm; }
   .qr-tile__code { width: 46mm; height: 46mm; }
 }
+/* Écran des cafés glacés (3 colonnes de 5) : il reste de la place, le texte grandit encore */
+.board__sections--3 .board-sec ul { gap: 2.2vh; }
+.board__sections--3 .board-sec li { font-size: min(4vh, 2.25vw); }
+.board__sections--3 .board-sec .board-price__pill b { font-size: min(3.6vh, 2vw); }
