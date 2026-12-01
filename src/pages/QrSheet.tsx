@@ -13,10 +13,10 @@ const CTA: Record<string, string> = {
   smoothie: 'Composez votre smoothie',
   defi: 'Arrêtez le chrono pile sur 10.00 s',
   promo: 'Le produit de la semaine',
-  'nos-cafes': 'Adresses et horaires',
+  'nos-cafes': 'Adresse et horaires',
 };
 
-/** Planche A4 des QR codes destinés aux clients (liens du groupe « Pour les clients »), à imprimer et découper. */
+/** Planche A4 des QR codes destinés aux clients (chaque case est aussi un lien cliquable) (liens du groupe « Pour les clients »), à imprimer et découper. */
 export default function QrSheet() {
   const links = GROUPS[0].links;
 
@@ -64,13 +64,13 @@ function QrTile({ link }: { link: UsefulLink }) {
   }, [url]);
 
   return (
-    <article className="qr-tile">
+    <a className="qr-tile" href={url} target="_blank" rel="noreferrer" title={`Ouvrir ${link.title}`}>
       <div className="qr-tile__code">{qr && <img src={qr} alt={`QR code : ${link.title}`} />}</div>
       <div className="qr-tile__text">
         <h2>{link.title}</h2>
         <p>{CTA[link.file] ?? link.text}</p>
-        <span>{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+        <span className="qr-tile__url">{url.replace(/^https?:\/\//, '').replace(/\/$/, '')}<span className="no-print"> ↗</span></span>
       </div>
-    </article>
+    </a>
   );
 }

@@ -197,7 +197,7 @@ export default function Chrono() {
               <ol>
                 <li>Appuyez sur <b>Démarrer</b> : le chrono se lance{screen ? ' sur l’écran' : ''}.</li>
                 <li>Appuyez sur <b>Arrêter</b> quand {screen ? 'l’écran affiche' : 'vous pensez être à'} 10 secondes{screen ? '' : ' (barre d’espace possible sur ordinateur)'}.</li>
-                <li>Pile <b>10.00 s</b> ? Vous gagnez <b>{info?.prize ?? 'un cadeau'}</b>, à montrer en caisse dans nos coffee shops.</li>
+                <li>Pile <b>10.00 s</b> ? Vous gagnez <b>{info?.prize ?? 'un cadeau'}</b>, à montrer en caisse au coffee shop.</li>
               </ol>
               <p className="sub-fine">
                 {info

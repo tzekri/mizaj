@@ -18,7 +18,7 @@ export const GROUPS: Group[] = [
       { path: '/smoothie', title: 'Compose ton smoothie', text: 'Le client compose son smoothie et le montre en caisse.', file: 'smoothie' },
       { path: '/defi', title: 'Défi 10 secondes', text: 'Le jeu du chrono, à jouer sur son téléphone.', file: 'defi' },
       { path: '/promo', title: 'Pub de la semaine', text: 'L’affiche du produit de la semaine.', file: 'promo' },
-      { path: '/nos-cafes', title: 'Nos cafés', text: 'Adresses et horaires des coffee shops.', file: 'nos-cafes' },
+      { path: '/nos-cafes', title: 'Notre coffee shop', text: 'Adresse et horaires du coffee shop.', file: 'nos-cafes' },
     ],
   },
   {
@@ -44,12 +44,16 @@ export const GROUPS: Group[] = [
     links: [
       { path: '/affiche', title: 'Affiche Abonnement', text: 'QR code vers l’abonnement, avec les formules et les prix.', file: 'affiche-abonnement' },
       { path: '/affiche/defi', title: 'Affiche Défi 10 secondes', text: 'QR code vers le jeu, avec le cadeau à gagner.', file: 'affiche-defi' },
+      { path: '/qr', title: 'Planche QR clients', text: 'Les 8 QR codes clients sur une page A4, à découper.', file: 'planche-qr' },
     ],
   },
   {
     title: 'Équipe',
     note: 'Réservé au personnel.',
-    links: [{ path: '/barista', title: 'Espace barista', text: 'Comptoir, tableau de bord et administration.', file: 'barista' }],
+    links: [
+      { path: '/barista', title: 'Espace barista', text: 'Comptoir, tableau de bord et administration.', file: 'barista' },
+      { path: '/liens', title: 'Liens utiles', text: 'Cette page : tous les liens et QR codes.', file: 'liens' },
+    ],
   },
 ];
 

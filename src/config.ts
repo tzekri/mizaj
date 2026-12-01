@@ -42,7 +42,6 @@ export const PHOTOS = {
 
 export const SHOPS = [
   // Adresse exacte et horaires à compléter (horaires provisoires)
-  { name: 'Lissasfa', address: 'Lissasfa', city: 'Casablanca', hours: '7h00 – 23h00', photo: PHOTOS.barDark },
   { name: 'Farah Salam', address: 'Farah Salam', city: 'Casablanca', hours: '7h00 – 23h00', photo: PHOTOS.barGreen },
 ];
 

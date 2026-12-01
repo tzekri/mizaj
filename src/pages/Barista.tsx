@@ -96,7 +96,7 @@ export default function Barista() {
   );
 }
 
-function StaffLogin({ onLogin }: { onLogin: (s: StaffSession) => void }) {
+export function StaffLogin({ onLogin }: { onLogin: (s: StaffSession) => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);

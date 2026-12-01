@@ -37,7 +37,7 @@ function Hero() {
             <em>à la marocaine.</em>
           </h1>
           <p className="k-hero__lead">
-            Espresso, lattes, chocolats et smoothies mixés minute, servis dans nos coffee shops de Lissasfa et Farah Salam. Votre carte d’abonné
+            Espresso, lattes, chocolats et smoothies mixés minute, servis dans notre coffee shop de Farah Salam. Votre carte d’abonné
             tient dans votre téléphone.
           </p>
           <div className="k-hero__ctas">
@@ -45,7 +45,7 @@ function Hero() {
             <SecondCta from={from} />
           </div>
           <ul className="k-hero__facts">
-            <li><strong>{SHOPS.length}</strong> coffee shops</li>
+            <li><strong>{SHOPS.length}</strong> coffee shop{SHOPS.length > 1 ? 's' : ''}</li>
             {perEspresso !== null && <li><strong>{dh(perEspresso)}</strong> l’espresso abonné</li>}
             <li><strong>100 %</strong> pressé minute</li>
           </ul>
@@ -240,7 +240,7 @@ function ShopsStrip() {
       <div className="container">
         <div className="section-head section-head--light">
           <p className="eyebrow">Venez nous voir</p>
-          <h2>Nos coffee shops</h2>
+          <h2>{SHOPS.length > 1 ? 'Nos coffee shops' : 'Notre coffee shop'}</h2>
         </div>
         <div className="shops">
           {SHOPS.map((s) => {

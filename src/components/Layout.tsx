@@ -23,7 +23,7 @@ const NAV = [
   { to: '/abonnement', label: 'Abonnement' },
   { to: '/smoothie', label: 'Compose ton smoothie' },
   { to: '/defi', label: 'Défi 10 s' },
-  { to: '/nos-cafes', label: 'Nos coffee shops' },
+  { to: '/nos-cafes', label: SHOPS.length > 1 ? 'Nos coffee shops' : 'Notre coffee shop' },
   ...(FRANCHISE_ENABLED ? [{ to: '/franchise', label: 'Devenez franchisé' }] : []),
 ];
 
@@ -84,7 +84,7 @@ export function Footer() {
           </div>
         </div>
         <div>
-          <h4>Nos coffee shops</h4>
+          <h4>{SHOPS.length > 1 ? 'Nos coffee shops' : 'Notre coffee shop'}</h4>
           <ul className="footer__shops">
             {SHOPS.map((s) => (
               <li key={s.name}>
