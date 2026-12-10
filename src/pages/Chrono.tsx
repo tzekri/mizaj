@@ -5,7 +5,7 @@ import { fmtChrono as fmt, syncClock, useScreen, verdict } from '../chronoLive';
 import { PageHero } from '../components/Layout';
 import LedDisplay, { ledText } from '../components/LedDisplay';
 import { SHOPS, SITE_URL, img } from '../config';
-import { playLink } from '../defi';
+import { playLink, tvLink } from '../defi';
 
 const DEVICE_KEY = 'kidima.device';
 const PRIZE_KEY = 'kidima.prize';
@@ -228,13 +228,15 @@ function ScreenQr() {
   }, [url]);
   if (!shop) return null;
   return (
-    <a className="chrono__qr" href={playLink(shop.name)}>
-      <span className="chrono__qr-code">{qr && <img src={qr} alt="QR code pour jouer sur le grand écran" />}</span>
+    <div className="chrono__qr">
+      <a className="chrono__qr-code" href={playLink(shop.name)}>{qr && <img src={qr} alt="QR code pour jouer sur le grand écran" />}</a>
       <span>
         <b>Scannez pour jouer</b>
         Au coffee shop {shop.name}, sur le grand écran : votre téléphone devient la manette.
+        {/* Accès rapide à l'écran géant, à ouvrir sur la TV du coffee shop */}
+        <a className="chrono__tv" href={tvLink(shop.name)} target="_blank" rel="noreferrer">📺 Ouvrir l’écran TV du Défi</a>
       </span>
-    </a>
+    </div>
   );
 }
 
