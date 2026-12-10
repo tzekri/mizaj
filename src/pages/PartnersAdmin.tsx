@@ -3,14 +3,11 @@ import { ApiError, api, type Partner, type PartnerInput } from '../api';
 import { SHOPS } from '../config';
 import AdSlide from '../components/AdSlide';
 import { shrink } from '../images';
+import { tvLink } from '../defi';
 
 const EMPTY: PartnerInput = { name: '', offer: '', details: '', shops: [], startsOn: null, endsOn: null, active: true };
 
-/** Lien de l'écran géant d'un coffee shop : identifiant fixe (QR code stable) et boutique (pubs et comptage). */
-export function tvLink(shop: string): string {
-  const id = `${shop.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase()}TV`.slice(0, 16);
-  return `/defi/ecran?id=${id}&boutique=${encodeURIComponent(shop)}`;
-}
+export { tvLink } from '../defi';
 
 /** Aujourd'hui au Maroc, au format AAAA-MM-JJ (comme les dates des partenaires). */
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Africa/Casablanca' });

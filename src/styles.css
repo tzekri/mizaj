@@ -1251,8 +1251,9 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
   .qr-sheet { box-shadow: none; border-radius: 0; margin: 0; max-width: none; padding: 10mm 10mm 0; }
   .qr-sheet__head img { height: 18mm; }
   .qr-sheet__grid { gap: 4mm; }
-  .qr-tile { height: 58mm; padding: 4mm; }
-  .qr-tile__code { width: 46mm; height: 46mm; }
+  /* 9 cases (5 rangées) sur une seule page A4 */
+  .qr-tile { height: 43mm; padding: 3mm 4mm; }
+  .qr-tile__code { width: 36mm; height: 36mm; }
 }
 /* Écran des cafés glacés (3 colonnes de 5) : il reste de la place, le texte grandit encore */
 .board__sections--3 .board-sec ul { gap: 2.2vh; }
@@ -1340,3 +1341,11 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .tvjuice__progress li { width: 4vw; height: 0.8vh; border-radius: 1vh; background: rgba(11, 37, 69, 0.15); transition: background 0.4s; }
 .tvjuice__progress li.on { background: var(--copper); }
 .tvjuice__progress li.done { background: var(--accent); }
+.shop__defi { margin-top: 14px; }
+.shop__body .shop__defi-note { font-size: 0.8rem; opacity: 0.7; }
+/* Page Défi : QR code pour jouer sur le grand écran du coffee shop */
+.chrono__qr { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; padding: 16px; border-radius: var(--radius); background: var(--accent); color: var(--white); text-decoration: none; box-shadow: var(--shadow); }
+.chrono__qr-code { flex: none; width: 150px; height: 150px; padding: 8px; border-radius: 10px; background: #fff; }
+.chrono__qr-code img { display: block; width: 100%; height: 100%; }
+.chrono__qr b { display: block; margin-bottom: 6px; font-size: 1.2rem; color: var(--accent-on-dark); }
+.chrono__qr > span:last-child { font-size: 0.92rem; line-height: 1.45; }

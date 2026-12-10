@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { SHOPS, SITE_URL } from '../config';
-import { tvLink } from './PartnersAdmin';
+import { playLink, tvLink } from '../defi';
 
 export type UsefulLink = { path: string; title: string; text: string; file: string };
 type Group = { title: string; note: string; links: UsefulLink[] };
@@ -17,6 +17,12 @@ export const GROUPS: Group[] = [
       { path: '/ma-carte', title: 'Ma carte', text: 'Le client retrouve sa carte QR et ses boissons restantes.', file: 'ma-carte' },
       { path: '/smoothie', title: 'Compose ton smoothie', text: 'Le client compose son smoothie et le montre en caisse.', file: 'smoothie' },
       { path: '/defi', title: 'Défi 10 secondes', text: 'Le jeu du chrono, à jouer sur son téléphone.', file: 'defi' },
+      ...SHOPS.map((s) => ({
+        path: playLink(s.name),
+        title: `Défi sur l’écran · ${s.name}`,
+        text: 'Le téléphone devient la manette du chrono affiché sur la TV du coffee shop.',
+        file: `defi-ecran-${s.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+      })),
       { path: '/promo', title: 'Pub de la semaine', text: 'L’affiche du produit de la semaine.', file: 'promo' },
       { path: '/nos-cafes', title: 'Notre coffee shop', text: 'Adresse et horaires du coffee shop.', file: 'nos-cafes' },
     ],
@@ -45,7 +51,7 @@ export const GROUPS: Group[] = [
     links: [
       { path: '/affiche', title: 'Affiche Abonnement', text: 'QR code vers l’abonnement, avec les formules et les prix.', file: 'affiche-abonnement' },
       { path: '/affiche/defi', title: 'Affiche Défi 10 secondes', text: 'QR code vers le jeu, avec le cadeau à gagner.', file: 'affiche-defi' },
-      { path: '/qr', title: 'Planche QR clients', text: 'Les 8 QR codes clients sur une page A4, à découper.', file: 'planche-qr' },
+      { path: '/qr', title: 'Planche QR clients', text: 'Les QR codes clients sur une page A4, à découper.', file: 'planche-qr' },
     ],
   },
   {

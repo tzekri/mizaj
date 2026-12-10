@@ -12,6 +12,7 @@ const CTA: Record<string, string> = {
   'ma-carte': 'Votre carte et vos boissons restantes',
   smoothie: 'Composez votre smoothie',
   defi: 'Arrêtez le chrono pile sur 10.00 s',
+  'defi-ecran-farah-salam': 'Jouez sur le grand écran, votre téléphone en manette',
   promo: 'Le produit de la semaine',
   'nos-cafes': 'Adresse et horaires',
 };

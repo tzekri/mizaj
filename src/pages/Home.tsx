@@ -7,6 +7,7 @@ import { Header } from '../components/Layout';
 import { Arrow, Clock, Pin } from '../components/Icons';
 import { IngredientThumb, JuiceGlass } from '../components/juice';
 import { isOpenNow } from '../hours';
+import { playLink } from '../defi';
 
 /** Formules proposées : « dès X DH » et prix de l'espresso abonné, toujours à jour des tarifs de l'administration. */
 function usePlanPrices() {
@@ -43,6 +44,7 @@ function Hero() {
           <div className="k-hero__ctas">
             <Link to="/menu" className="btn btn--copper">Voir le menu</Link>
             <SecondCta from={from} />
+            <Link to={playLink(SHOPS[0].name)} className="btn btn--ghost">🎯 Défi 10 secondes</Link>
           </div>
           <ul className="k-hero__facts">
             <li><strong>{SHOPS.length}</strong> coffee shop{SHOPS.length > 1 ? 's' : ''}</li>
@@ -255,6 +257,8 @@ function ShopsStrip() {
                   <h3>{s.name}</h3>
                   <p><Pin size={15} /> {s.address}, {s.city}</p>
                   <p><Clock size={15} /> {s.hours}</p>
+                  <Link to={playLink(s.name)} className="btn btn--copper btn--sm shop__defi">🎯 Jouer au Défi 10 secondes</Link>
+                  <p className="shop__defi-note">Sur l’écran du coffee shop {s.name}, avec votre téléphone comme manette.</p>
                 </div>
               </article>
             );

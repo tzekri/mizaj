@@ -4,7 +4,8 @@ import { ApiError, api, type ChronoInfo, type ChronoPrize, type HonourBoard } fr
 import { fmtChrono as fmt, syncClock, useScreen, verdict } from '../chronoLive';
 import { PageHero } from '../components/Layout';
 import LedDisplay, { ledText } from '../components/LedDisplay';
-import { img } from '../config';
+import { SHOPS, SITE_URL, img } from '../config';
+import { playLink } from '../defi';
 
 const DEVICE_KEY = 'kidima.device';
 const PRIZE_KEY = 'kidima.prize';
@@ -189,6 +190,7 @@ export default function Chrono() {
         </div>
 
         <div className="chrono__side">
+          {!screen && !prize && <ScreenQr />}
           {prize ? (
             <PrizeTicket prize={prize} />
           ) : (
@@ -210,6 +212,29 @@ export default function Chrono() {
         </div>
       </section>
     </>
+  );
+}
+
+/** QR code pour jouer sur le grand écran du coffee shop (le même que sur la TV) : le téléphone devient la manette. */
+function ScreenQr() {
+  const shop = SHOPS[0];
+  const url = shop ? `${SITE_URL}${playLink(shop.name)}` : '';
+  const [qr, setQr] = useState('');
+  useEffect(() => {
+    if (!url) return;
+    QRCode.toDataURL(url, { width: 600, margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0b2545', light: '#ffffff' } })
+      .then(setQr)
+      .catch(() => setQr(''));
+  }, [url]);
+  if (!shop) return null;
+  return (
+    <a className="chrono__qr" href={playLink(shop.name)}>
+      <span className="chrono__qr-code">{qr && <img src={qr} alt="QR code pour jouer sur le grand écran" />}</span>
+      <span>
+        <b>Scannez pour jouer</b>
+        Au coffee shop {shop.name}, sur le grand écran : votre téléphone devient la manette.
+      </span>
+    </a>
   );
 }
 
