@@ -4,10 +4,9 @@ import { ApiError, api, customerToken, type OtpStart, type Plan } from '../api';
 import { BRAND, PHOTOS, img } from '../config';
 import { PageHero } from '../components/Layout';
 import { useMenu } from '../menu';
+import { planSaving, unitPrice } from '../plans';
 import { Whatsapp } from '../components/Icons';
 
-/** Boisson du menu servant de prix de référence à l'unité, pour afficher l'économie (prix le plus bas : petit format). */
-const REFERENCE: Record<string, string> = { espresso: 'Espresso', 'boisson au lait': 'Cappuccino' };
 
 const STEPS = [
   { n: '01', title: 'Choisissez', text: 'Sélectionnez votre formule et saisissez votre numéro : votre carte QR est créée dans votre téléphone.' },
@@ -16,7 +15,6 @@ const STEPS = [
   { n: '04', title: 'Rechargez', text: 'Quand la période se termine ou que vos boissons sont consommées, rechargez en caisse.' },
 ];
 
-const fmtUnit = (p: Plan) => (p.price / p.drinks).toFixed(p.price % p.drinks ? 1 : 0).replace('.', ',');
 
 export default function Subscribe() {
   const { menu } = useMenu();
@@ -48,8 +46,7 @@ export default function Subscribe() {
           {error && <p className="form-error">{error}</p>}
           {!plans && !error && <p className="empty">Chargement des formules…</p>}
           {plans?.map((p) => {
-            const ref = menu?.flatMap((c) => c.items).find((i) => i.name === REFERENCE[p.unit])?.price;
-            const saving = ref ? p.drinks * ref - p.price : 0;
+            const saving = planSaving(p, menu);
             return (
               <button
                 key={p.code}
@@ -66,7 +63,7 @@ export default function Subscribe() {
                 </span>
                 <span className="plan-card__price">
                   <b>{p.price} DH</b>
-                  <small>{fmtUnit(p)} DH / {p.unit}</small>
+                  <small>{unitPrice(p)} DH / {p.unit}</small>
                   {saving > 0 && <small className="plan-card__save">−{saving} DH</small>}
                 </span>
               </button>

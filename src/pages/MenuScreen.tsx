@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, type MenuCategory, type MenuItem } from '../api';
 import { BRAND } from '../config';
 import { EXTRAS, extrasLine, menuPhoto, priceText } from '../menu';
+import TvSubscription, { usePlans } from '../components/TvSubscription';
 
 /** Durée d'affichage d'une page du menu. */
 const SLIDE_MS = 12_000;
@@ -10,7 +11,7 @@ const REFRESH_MS = 60_000;
 /** Au-delà, une catégorie est coupée en plusieurs pages (lisible de loin). */
 const ITEMS_PER_PAGE = 5;
 
-type Slide = { category: MenuCategory; items: MenuItem[]; page: number; pages: number };
+type Slide = { category: MenuCategory; items: MenuItem[]; page: number; pages: number } | { subscription: true };
 
 /** Catégories choisies dans l'adresse (?categories=coffee,hot-coffee) ; aucune : tout le menu. */
 const chosen = () =>
@@ -18,12 +19,16 @@ const chosen = () =>
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
+/** L'écran « Abonnement » passe après chaque tour du menu, sauf avec ?abonnement=non. */
+const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') !== 'non';
 
 /** Écran menu du coffee shop (TV au-dessus du comptoir) : une catégorie à la fois, prix à jour depuis l'administration. */
 export default function MenuScreen() {
   const [menu, setMenu] = useState<MenuCategory[] | null>(null);
   const [index, setIndex] = useState(0);
   const [only] = useState(chosen);
+  const [promoteSub] = useState(withSubscription);
+  const plans = usePlans();
 
   useEffect(() => {
     const load = () =>
@@ -38,7 +43,7 @@ export default function MenuScreen() {
 
   const slides = useMemo<Slide[]>(() => {
     const categories = (menu ?? []).filter((c) => (only.length === 0 ? c.slug !== EXTRAS : only.includes(c.slug)));
-    return categories.flatMap((category) => {
+    const menuSlides: Slide[] = categories.flatMap((category) => {
       const pages = Math.ceil(category.items.length / ITEMS_PER_PAGE);
       return Array.from({ length: pages }, (_, page) => ({
         category,
@@ -47,7 +52,8 @@ export default function MenuScreen() {
         pages,
       }));
     });
-  }, [menu, only]);
+    return menuSlides.length && promoteSub && plans?.length ? [...menuSlides, { subscription: true }] : menuSlides;
+  }, [menu, only, promoteSub, plans]);
 
   useEffect(() => {
     if (slides.length < 2) return;
@@ -71,6 +77,8 @@ export default function MenuScreen() {
 
       {!slide ? (
         <p className="mscreen__empty">{menu ? 'Menu bientôt disponible' : 'Chargement du menu…'}</p>
+      ) : 'subscription' in slide ? (
+        plans && <TvSubscription plans={plans} menu={menu} dark key="abonnement" />
       ) : (
         <main className="mscreen__slide" key={`${slide.category.id}-${slide.page}`}>
           <div className="mscreen__photo">
@@ -103,7 +111,7 @@ export default function MenuScreen() {
         </main>
       )}
 
-      {extras && <p className="mscreen__extras">Supplément : {extras}</p>}
+      {extras && !(slide && 'subscription' in slide) && <p className="mscreen__extras">Supplément : {extras}</p>}
       {slides.length > 1 && (
         <nav className="mscreen__dotsnav" aria-hidden>
           {slides.map((s, k) => <i key={k} className={k === index % slides.length ? 'on' : ''} />)}

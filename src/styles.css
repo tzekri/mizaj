@@ -1266,3 +1266,77 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 /* Suppléments (bouteille d'eau…) en bas des écrans TV */
 .board__extras { flex: none; margin: 0 auto 0.6vh; padding: 0.6vh 2.2vh; border-radius: 999px; background: var(--accent); color: var(--accent-on-dark); font-size: 2.6vh; font-weight: 800; letter-spacing: 0.02em; position: relative; z-index: 1; }
 .mscreen__extras { position: absolute; left: 4vw; bottom: 2.4vh; margin: 0; color: var(--accent-on-dark); font-size: clamp(0.9rem, min(1.5vw, 2.6vh), 1.9rem); font-weight: 700; }
+
+/* Écran TV « Abonnement » (entre les tableaux du menu) : clair sur le tableau, sombre sur l'écran menu */
+.tvsub { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.42fr); gap: 3vw; align-items: center; padding: 2vh 2vw 3vh; color: var(--accent); animation: ad-in 0.7s ease-out; }
+.tvsub__eyebrow { margin: 0; font-size: 2.6vh; font-weight: 800; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-dark); }
+.tvsub__title { margin: 1vh 0 4vh; font-size: min(7vh, 4.2vw); font-weight: 900; line-height: 1.05; }
+.tvsub__title span { display: block; font-family: var(--script); font-weight: 400; font-size: 1.15em; color: var(--gold-dark); }
+.tvsub__plans { display: grid; gap: 1.6vw; }
+.tvsub__plan { position: relative; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3vh 1vw 2.6vh; border-radius: 2vh; background: var(--white); border: 0.35vh solid var(--copper); box-shadow: 0 1.5vh 3.5vh rgba(11, 37, 69, 0.18); }
+.tvsub__plan h2 { margin: 0; font-size: min(3.6vh, 2.1vw); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
+.tvsub__unit { margin: 1.2vh 0 0; font-size: min(4vh, 2.3vw); font-weight: 800; line-height: 1; }
+.tvsub__unit b { font-size: 2.4em; font-weight: 900; font-variant-numeric: tabular-nums; }
+.tvsub__per { margin: 0.6vh 0 0; font-size: min(2.6vh, 1.5vw); font-weight: 700; color: var(--muted); }
+.tvsub__was { margin: 0.4vh 0 0; font-size: min(2.4vh, 1.4vw); font-weight: 700; color: var(--muted); }
+.tvsub__was s { color: var(--red); font-weight: 800; white-space: nowrap; }
+.tvsub__pack { margin: auto 0 0; padding-top: 1.6vh; width: 100%; border-top: 0.25vh dashed rgba(11, 37, 69, 0.2); font-size: min(2.4vh, 1.4vw); font-weight: 600; }
+.tvsub__pack b { font-weight: 900; }
+.tvsub__plan > :nth-last-child(2) { margin-bottom: 2vh; }
+.tvsub__save { position: absolute; top: -2vh; right: -0.8vw; padding: 0.6vh 1.4vh; border-radius: 999px; background: var(--red); color: var(--white); font-size: min(2.6vh, 1.5vw); font-weight: 900; transform: rotate(6deg); box-shadow: 0 0.8vh 1.6vh rgba(196, 48, 43, 0.35); }
+.tvsub__join { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 3vh 1.6vw; border-radius: 2.4vh; background: var(--accent); color: var(--white); box-shadow: 0 2vh 5vh rgba(11, 37, 69, 0.35); }
+.tvsub__qr { width: min(34vh, 22vw); aspect-ratio: 1; padding: 1.2vh; border-radius: 1.6vh; background: var(--white); }
+.tvsub__qr img { display: block; width: 100%; height: 100%; }
+.tvsub__scan { margin: 2.4vh 0 0; font-size: min(3.4vh, 2vw); font-weight: 800; line-height: 1.15; }
+.tvsub__url { margin: 1vh 0 0; font-size: min(2.8vh, 1.7vw); font-weight: 800; color: var(--accent-on-dark); }
+.tvsub__how { margin: 1.4vh 0 0; font-size: min(2vh, 1.2vw); color: rgba(255, 255, 255, 0.75); }
+.tvsub--dark { color: var(--white); padding-top: 3vh; }
+.tvsub--dark .tvsub__eyebrow, .tvsub--dark .tvsub__title span { color: var(--accent-on-dark); }
+.tvsub--dark .tvsub__plan { color: var(--accent); }
+.tvsub--dark .tvsub__join { background: var(--white); color: var(--accent); }
+.tvsub--dark .tvsub__url { color: var(--gold-dark); }
+.tvsub--dark .tvsub__how { color: var(--muted); }
+
+/* Écran TV « Compose ton smoothie » : la recette se compose étape par étape, le verre se remplit à droite */
+.tvjuice { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.5fr); gap: 3vw; align-items: center; padding: 1vh 2vw 2vh; color: var(--accent); }
+.tvjuice__stage { min-width: 0; animation: ad-in 0.6s ease-out; }
+.tvjuice h1 { margin: 0; font-size: min(7vh, 4.2vw); font-weight: 900; line-height: 1.05; }
+.tvjuice h1 span { display: block; font-family: var(--script); font-weight: 400; font-size: 1.2em; color: var(--gold-dark); }
+.tvjuice__eyebrow, .tvjuice__n { margin: 0 0 1vh; font-size: 2.6vh; font-weight: 800; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold-dark); }
+.tvjuice__lead { margin: 3vh 0 0; max-width: 34em; font-size: min(3.4vh, 2vw); font-weight: 600; line-height: 1.35; }
+.tvjuice__sizes { display: flex; gap: 1.4vw; margin: 4vh 0 0; }
+.tvjuice__sizes span { padding: 1.2vh 2.4vh; border-radius: 999px; background: var(--accent); color: var(--white); font-size: min(3vh, 1.8vw); font-weight: 700; }
+.tvjuice__sizes b { color: var(--accent-on-dark); font-weight: 900; }
+.tvjuice__hint { margin: 1vh 0 3.5vh; font-size: min(3vh, 1.8vw); font-weight: 600; color: var(--muted); }
+.tvjuice__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.8vh 1.2vw; }
+.tvjuice__grid--base { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tvjuice__grid--extra { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tvjuice__grid li { display: flex; flex-direction: column; align-items: center; gap: 1vh; padding: 1.6vh 0.6vw; border-radius: 1.8vh; background: var(--white); border: 0.35vh solid transparent; text-align: center;
+  font-size: min(2.4vh, 1.4vw); font-weight: 700; line-height: 1.15; box-shadow: 0 1vh 2.4vh rgba(11, 37, 69, 0.1); opacity: 0.55; transition: opacity 0.4s, transform 0.4s, border-color 0.4s, box-shadow 0.4s; }
+.tvjuice__grid li .thumb { width: min(9vh, 5.4vw) !important; height: min(9vh, 5.4vw) !important; border-radius: 50%; object-fit: cover; display: block; }
+.tvjuice__grid--extra li .thumb { width: min(7vh, 4.2vw) !important; height: min(7vh, 4.2vw) !important; }
+.tvjuice__grid li.on { opacity: 1; transform: scale(1.08); border-color: var(--copper); box-shadow: 0 1.6vh 3.6vh rgba(11, 37, 69, 0.25); }
+.tvjuice__grid li.on::after { content: '✓'; position: absolute; }
+.tvjuice__grid li { position: relative; }
+.tvjuice__grid li.on::after { top: -1.2vh; right: -0.6vw; width: 3.6vh; height: 3.6vh; display: grid; place-items: center; border-radius: 50%; background: var(--green); color: var(--white); font-size: 2.2vh; font-weight: 900; }
+.tvjuice__cups { display: flex; gap: 2vw; }
+.tvjuice__cup { display: flex; flex-direction: column; align-items: center; gap: 1vh; padding: 3vh 4vw; border-radius: 2vh; background: var(--white); border: 0.35vh solid transparent; opacity: 0.6; transition: all 0.4s; box-shadow: 0 1vh 2.4vh rgba(11, 37, 69, 0.1); }
+.tvjuice__cup b { font-size: min(6vh, 3.6vw); font-weight: 900; }
+.tvjuice__cup span { font-size: min(3.4vh, 2vw); font-weight: 800; color: var(--gold-dark); }
+.tvjuice__cup.on { opacity: 1; transform: scale(1.08); border-color: var(--copper); box-shadow: 0 1.6vh 3.6vh rgba(11, 37, 69, 0.25); }
+.tvjuice__result h1 { font-size: min(5.4vh, 3.2vw); }
+.tvjuice__price { margin: 1.6vh 0 0; font-size: min(3.4vh, 2vw); font-weight: 700; }
+.tvjuice__price b { font-weight: 900; color: var(--gold-dark); }
+.tvjuice__join { display: flex; align-items: center; gap: 2vw; margin-top: 3.5vh; padding: 2.4vh 2vw; border-radius: 2.4vh; background: var(--accent); color: var(--white); box-shadow: 0 2vh 5vh rgba(11, 37, 69, 0.3); }
+.tvjuice__join p { margin: 0; font-size: min(2.6vh, 1.6vw); line-height: 1.35; }
+.tvjuice__qr { flex: none; width: min(24vh, 15vw); aspect-ratio: 1; padding: 1vh; border-radius: 1.4vh; background: var(--white); }
+.tvjuice__qr img { display: block; width: 100%; height: 100%; }
+.tvjuice__join .tvjuice__scan { margin-bottom: 1vh; font-size: min(4vh, 2.4vw); font-weight: 900; color: var(--accent-on-dark); }
+.tvjuice__join .tvjuice__url { margin-top: 1.4vh; font-size: min(3vh, 1.8vw); font-weight: 800; color: var(--accent-on-dark); }
+.tvjuice__glass { display: flex; flex-direction: column; align-items: center; gap: 3vh; min-height: 0; }
+.tvjuice__glass .juice-glass { width: auto; height: min(56vh, 30vw); filter: drop-shadow(0 2vh 3vh rgba(11, 37, 69, 0.25)); }
+.tvjuice__glass .juice-glass rect, .tvjuice__glass .juice-glass path { transition: y 1s ease, height 1s ease, d 1s ease; }
+.tvjuice__progress { list-style: none; display: flex; gap: 1vw; margin: 0; padding: 0; }
+.tvjuice__progress li { width: 4vw; height: 0.8vh; border-radius: 1vh; background: rgba(11, 37, 69, 0.15); transition: background 0.4s; }
+.tvjuice__progress li.on { background: var(--copper); }
+.tvjuice__progress li.done { background: var(--accent); }

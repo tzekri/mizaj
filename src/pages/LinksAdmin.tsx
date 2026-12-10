@@ -25,10 +25,11 @@ export const GROUPS: Group[] = [
     title: 'Écrans TV',
     note: 'À ouvrir sur la TV, puis ⛶ pour le plein écran. Tout se met à jour tout seul.',
     links: [
-      { path: '/menu/tableau', title: 'Tableau menu', text: 'Cafés chauds puis boissons fraîches, toutes les 25 secondes.', file: 'tv-tableau' },
-      { path: '/menu/tableau?tableau=chauds', title: 'Tableau · cafés chauds', text: 'Seulement les cafés chauds.', file: 'tv-chauds' },
-      { path: '/menu/tableau?tableau=frais', title: 'Tableau · boissons fraîches', text: 'Seulement les boissons fraîches.', file: 'tv-frais' },
-      { path: '/menu/ecran', title: 'Écran menu', text: 'Une catégorie à la fois, avec les photos.', file: 'tv-menu' },
+      { path: '/menu/tableau', title: 'Tableau menu', text: 'Tout le menu, l’animation smoothie et l’abonnement (20 s par écran). ?abonnement=non ou ?smoothie=non pour les retirer.', file: 'tv-tableau' },
+      { path: '/menu/tableau?tableau=chauds', title: 'Tableau · cafés chauds', text: 'Cafés chauds puis l’abonnement, en alternance (TV 1).', file: 'tv-chauds' },
+      { path: '/menu/tableau?tableau=frais', title: 'Tableau · boissons fraîches', text: 'Cafés glacés, cocktails et milkshakes, l’animation smoothie puis l’abonnement (TV 2).', file: 'tv-frais' },
+      { path: '/menu/tableau?tableau=smoothie', title: 'Animation smoothie', text: 'Explique comment composer son smoothie, en boucle.', file: 'tv-smoothie' },
+      { path: '/menu/ecran', title: 'Écran menu', text: 'Une catégorie à la fois, avec les photos, puis l’abonnement.', file: 'tv-menu' },
       { path: '/promo', title: 'Pub de la semaine', text: 'L’affiche de la semaine en plein écran.', file: 'tv-promo' },
       ...SHOPS.map((s) => ({
         path: tvLink(s.name),

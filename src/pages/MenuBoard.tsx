@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { api, type MenuCategory, type MenuItem } from '../api';
 import { BRAND } from '../config';
 import { extrasLine, menuPhoto, prices } from '../menu';
+import TvSubscription, { usePlans } from '../components/TvSubscription';
+import TvSmoothie, { SMOOTHIE_MS, useJuiceCatalog } from '../components/TvSmoothie';
 
 /**
  * Tableaux menu (TV) : les cafés chauds en vignettes, les boissons fraîches en colonnes sur deux écrans
@@ -19,14 +21,22 @@ const SWITCH_MS = 20_000;
 /** Le menu est relu toutes les minutes : un prix changé dans l'administration s'affiche tout seul. */
 const REFRESH_MS = 60_000;
 
-/** ?tableau=chauds|frais : seulement ces écrans ; sans paramètre, tous. */
+/** ?tableau=chauds|frais|abonnement|smoothie : seulement ces écrans ; sans paramètre, tous. */
 const chosen = () => new URLSearchParams(window.location.search).get('tableau');
+/** L'écran « Abonnement » passe après chaque tour des tableaux, sauf avec ?abonnement=non. */
+const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') !== 'non';
+/** L'animation « Compose ton smoothie » passe avec les boissons fraîches (et sans ?tableau=), sauf avec ?smoothie=non. */
+const withSmoothie = () => new URLSearchParams(window.location.search).get('smoothie') !== 'non';
 
 /** Tableau menu Kidima pour la TV du comptoir, à la façon d'un menu board : bleu foncé, or, prix en pastilles. */
 export default function MenuBoard() {
   const [menu, setMenu] = useState<MenuCategory[] | null>(null);
   const [fixed] = useState(chosen);
   const [index, setIndex] = useState(0);
+  const [promoteSub] = useState(withSubscription);
+  const [promoteJuice] = useState(withSmoothie);
+  const plans = usePlans();
+  const juice = useJuiceCatalog();
 
   useEffect(() => {
     const load = () =>
@@ -38,14 +48,27 @@ export default function MenuBoard() {
 
   // Tableaux demandés qui ont au moins une catégorie affichée
   const wanted = BOARDS.filter((b) => b.group === fixed || b.id === fixed);
-  const boards = (wanted.length ? wanted : BOARDS).filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
-  useEffect(() => {
-    if (boards.length < 2) return;
-    const t = setInterval(() => setIndex((i) => i + 1), SWITCH_MS);
-    return () => clearInterval(t);
-  }, [boards.length]);
-
+  const menuBoards = (wanted.length ? wanted : BOARDS).filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
+  const sub = promoteSub && plans?.length ? [{ id: 'abonnement', group: 'abonnement', slugs: [], layout: 'abonnement' } as const] : [];
+  const smoothie =
+    promoteJuice && juice?.ingredients.some((i) => i.available) && fixed !== 'chauds'
+      ? [{ id: 'smoothie', group: 'smoothie', slugs: [], layout: 'smoothie' } as const]
+      : [];
+  // ?tableau=abonnement ou smoothie : seulement cet écran (TV dédiée, ou pour le vérifier)
+  const boards =
+    fixed === 'abonnement' ? sub
+    : fixed === 'smoothie' ? smoothie
+    : menuBoards.length ? [...menuBoards, ...smoothie, ...sub]
+    : [];
   const board = boards.length ? boards[index % boards.length] : null;
+
+  // Chaque écran reste SWITCH_MS, l'animation smoothie le temps de se dérouler en entier
+  const duration = board?.layout === 'smoothie' ? SMOOTHIE_MS : SWITCH_MS;
+  useEffect(() => {
+    if (boards.length < 2 && board?.layout !== 'smoothie') return;
+    const t = setTimeout(() => setIndex((i) => i + 1), duration);
+    return () => clearTimeout(t);
+  }, [index, boards.length, duration, board?.layout]);
   const categories = board ? board.slugs.map((s) => menu?.find((c) => c.slug === s)).filter(Boolean) as MenuCategory[] : [];
 
   return (
@@ -66,6 +89,10 @@ export default function MenuBoard() {
 
       {!menu ? (
         <p className="board__empty">Chargement du menu…</p>
+      ) : board?.layout === 'smoothie' && juice ? (
+        <TvSmoothie catalog={juice} key={`smoothie-${index}`} />
+      ) : board?.layout === 'abonnement' && plans ? (
+        <TvSubscription plans={plans} menu={menu} key="abonnement" />
       ) : board?.layout === 'cards' ? (
         <Cards items={categories.flatMap((c) => c.items)} key={board.id} />
       ) : board ? (
@@ -74,7 +101,7 @@ export default function MenuBoard() {
         <p className="board__empty">Menu bientôt disponible</p>
       )}
 
-      {extrasLine(menu) && <p className="board__extras">Supplément : {extrasLine(menu)}</p>}
+      {board?.layout !== 'abonnement' && board?.layout !== 'smoothie' && extrasLine(menu) && <p className="board__extras">Supplément : {extrasLine(menu)}</p>}
 
       <button className="tv__fullscreen" onClick={() => document.documentElement.requestFullscreen?.().catch(() => {})} aria-label="Plein écran">⛶</button>
     </div>
