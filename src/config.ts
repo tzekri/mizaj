@@ -20,8 +20,9 @@ export const BRAND = {
 };
 
 // Photos Unsplash (licence libre), référencées par identifiant.
+/** Photo Unsplash par identifiant ; une adresse locale (« /shops/… ») ou complète est rendue telle quelle. */
 export const img = (id: string, w = 1200) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
+  id.startsWith('/') || id.startsWith('http') ? id : `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
 
 export const PHOTOS = {
   heroBeans: '1789700736833-9ae7f8ee71cd',
@@ -42,7 +43,7 @@ export const PHOTOS = {
 
 export const SHOPS = [
   // Adresse exacte et horaires à compléter (horaires provisoires)
-  { name: 'Farah Salam', address: 'Farah Salam', city: 'Casablanca', hours: '7h00 – 23h00', photo: PHOTOS.barGreen },
+  { name: 'Farah Salam', address: 'Farah Salam', city: 'Casablanca', hours: '7h00 – 23h00', photo: '/shops/farah-salam.jpg' },
 ];
 
 // Le menu (catégories, produits, prix) est géré dans l'administration : voir src/menu.ts et /api/public/menu.
