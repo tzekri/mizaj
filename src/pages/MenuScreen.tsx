@@ -19,8 +19,8 @@ const chosen = () =>
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
-/** L'écran « Abonnement » passe après chaque tour du menu, sauf avec ?abonnement=non. */
-const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') !== 'non';
+/** L'écran « Abonnement » ne passe plus dans le défilement ; ?abonnement=oui le remet après chaque tour du menu. */
+const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') === 'oui';
 
 /** Écran menu du coffee shop (TV au-dessus du comptoir) : une catégorie à la fois, prix à jour depuis l'administration. */
 export default function MenuScreen() {

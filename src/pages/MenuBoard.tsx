@@ -23,8 +23,8 @@ const REFRESH_MS = 60_000;
 
 /** ?tableau=chauds|frais|abonnement|smoothie : seulement ces écrans ; sans paramètre, tous. */
 const chosen = () => new URLSearchParams(window.location.search).get('tableau');
-/** L'écran « Abonnement » passe après chaque tour des tableaux, sauf avec ?abonnement=non. */
-const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') !== 'non';
+/** L'écran « Abonnement » ne passe plus dans le défilement ; ?abonnement=oui le remet après chaque tour. */
+const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') === 'oui';
 /** L'animation « Compose ton smoothie » passe avec les boissons fraîches (et sans ?tableau=), sauf avec ?smoothie=non. */
 const withSmoothie = () => new URLSearchParams(window.location.search).get('smoothie') !== 'non';
 
@@ -49,7 +49,7 @@ export default function MenuBoard() {
   // Tableaux demandés qui ont au moins une catégorie affichée
   const wanted = BOARDS.filter((b) => b.group === fixed || b.id === fixed);
   const menuBoards = (wanted.length ? wanted : BOARDS).filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
-  const sub = promoteSub && plans?.length ? [{ id: 'abonnement', group: 'abonnement', slugs: [], layout: 'abonnement' } as const] : [];
+  const sub = plans?.length ? [{ id: 'abonnement', group: 'abonnement', slugs: [], layout: 'abonnement' } as const] : [];
   const smoothie =
     promoteJuice && juice?.ingredients.some((i) => i.available) && fixed !== 'chauds'
       ? [{ id: 'smoothie', group: 'smoothie', slugs: [], layout: 'smoothie' } as const]
@@ -58,7 +58,7 @@ export default function MenuBoard() {
   const boards =
     fixed === 'abonnement' ? sub
     : fixed === 'smoothie' ? smoothie
-    : menuBoards.length ? [...menuBoards, ...smoothie, ...sub]
+    : menuBoards.length ? [...menuBoards, ...smoothie, ...(promoteSub ? sub : [])]
     : [];
   const board = boards.length ? boards[index % boards.length] : null;
 
