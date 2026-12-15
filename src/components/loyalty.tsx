@@ -1,4 +1,5 @@
 import type { Loyalty } from '../api';
+import { menuPhoto, useMenu } from '../menu';
 
 /**
  * Carte de fidélité en tampons : une tasse par boisson achetée, puis la case « offerte ».
@@ -26,4 +27,27 @@ export function loyaltyText(l: Loyalty): string {
   return left === l.goal
     ? `${l.goal} boissons achetées, la suivante est offerte.`
     : `Encore ${left} boisson${left > 1 ? 's' : ''} avant votre boisson offerte.`;
+}
+
+/**
+ * Boissons au choix pour la boisson offerte (cochées « 🎁 » dans l'administration du menu).
+ * Rien n'est coché : la liste n'est pas affichée (toutes les boissons sont possibles).
+ */
+export function RewardChoices({ compact = false }: { compact?: boolean }) {
+  const { menu } = useMenu();
+  const items = (menu ?? []).filter((c) => c.visible).flatMap((c) => c.items).filter((i) => i.available && i.loyaltyReward);
+  if (!items.length) return null;
+  return (
+    <div className={`reward-choices ${compact ? 'reward-choices--compact' : ''}`}>
+      <p className="reward-choices__title">🎁 Votre boisson offerte, au choix :</p>
+      <ul>
+        {items.map((i) => (
+          <li key={i.id}>
+            {!compact && <img src={menuPhoto(i.photo, 160)} alt="" loading="lazy" />}
+            <span>{i.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }

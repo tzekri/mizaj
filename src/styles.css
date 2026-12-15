@@ -1415,3 +1415,13 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .open-card__new a { color: var(--accent); }
 @media (max-width: 820px) { .open-card { grid-template-columns: 1fr; gap: 24px; } }
 .addr-ar { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; unicode-bidi: isolate; }
+/* Boissons au choix pour la boisson offerte (fidélité) */
+.reward-choices { margin: 16px 0; }
+.reward-choices__title { font-weight: 700; margin: 0 0 8px; }
+.reward-choices ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.reward-choices li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 0.85rem; font-weight: 600; }
+.reward-choices img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
+.reward-choices--compact { margin: 6px 0; }
+.reward-choices--compact .reward-choices__title { font-size: 0.85rem; margin-bottom: 4px; }
+.reward-choices--compact ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.reward-choices--compact li { padding: 3px 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.06); font-size: 0.8rem; }

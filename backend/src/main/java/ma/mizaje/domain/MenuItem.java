@@ -8,6 +8,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Produit du menu (boisson, café en grain, viennoiserie), géré par l'administrateur. */
 @Entity
@@ -105,6 +106,13 @@ public class MenuItem {
 	public boolean isFeatured() { return featured; }
 	public String getTag() { return tag; }
 	public boolean isAvailable() { return available; }
+	/** Boisson au choix pour la boisson offerte de la carte de fidélité (liste affichée au client). */
+	@ColumnDefault("false")
+	@Column(nullable = false)
+	private boolean loyaltyReward;
+
+	public boolean isLoyaltyReward() { return loyaltyReward; }
+	public void setLoyaltyReward(boolean loyaltyReward) { this.loyaltyReward = loyaltyReward; }
 	public int getSortOrder() { return sortOrder; }
 	public void setSortOrder(int sortOrder) { this.sortOrder = sortOrder; }
 }

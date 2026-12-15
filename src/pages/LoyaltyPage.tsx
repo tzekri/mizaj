@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { customerToken } from '../api';
 import { BRAND, PHOTOS, img } from '../config';
 import { PageHero } from '../components/Layout';
-import { LoyaltyStamps } from '../components/loyalty';
+import { LoyaltyStamps, RewardChoices } from '../components/loyalty';
 import { SignupForm } from './Subscribe';
 
 /** Doit rester égal à Loyalty.STAMPS_FOR_REWARD côté serveur (la carte du client affiche la valeur du serveur). */
@@ -50,6 +50,7 @@ export default function LoyaltyPage() {
               </li>
             ))}
           </ol>
+          <RewardChoices />
           <p className="sub-fine">
             Toutes les boissons payées comptent : cafés, boissons glacées, smoothies… Les boissons de l’abonnement, déjà payées
             d’avance, ne donnent pas de tampon.

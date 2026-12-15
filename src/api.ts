@@ -278,6 +278,8 @@ export type MenuItem = {
   /** Second prix (grand format, autre variante) ; priceLabels : noms des deux prix, « S|L ». */
   price2?: number | null;
   priceLabels?: string | null;
+  /** Au choix pour la boisson offerte de la carte de fidélité */
+  loyaltyReward: boolean;
 };
 export type MenuCategory = {
   id: number;

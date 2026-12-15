@@ -15,7 +15,7 @@ import {
   type Plan,
 } from '../api';
 import { IngredientThumb, JuiceTicket } from '../components/juice';
-import { LoyaltyStamps, loyaltyText } from '../components/loyalty';
+import { LoyaltyStamps, RewardChoices, loyaltyText } from '../components/loyalty';
 import { BRAND } from '../config';
 import { Header } from '../components/Layout';
 import { SignupForm } from './Subscribe';
@@ -153,6 +153,7 @@ export default function MyCard() {
                   À chaque boisson achetée, montrez votre QR code : le barista pose un tampon ({card.loyalty.maxPerDay} par jour au maximum).
                   Après {card.loyalty.goal} boissons, la suivante est offerte.
                 </p>
+                <RewardChoices />
               </div>
               <StatusHelp card={card} onPlanChange={setCard} />
               {error && <p className="form-error">{error}</p>}

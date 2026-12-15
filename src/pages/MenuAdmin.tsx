@@ -23,6 +23,7 @@ const emptyItem = (categoryId: number): MenuItemInput => ({
   volume: '',
   photo: '',
   featured: false,
+  loyaltyReward: false,
   tag: '',
   available: true,
 });
@@ -222,6 +223,7 @@ function MenuEditor() {
                       <span>
                         {i.name}
                         {i.featured && <span className="badge badge--star" title="Affiché dans « Produits populaires » sur l’accueil">★ Accueil</span>}
+                        {i.loyaltyReward && <span className="badge badge--soft" title="Au choix pour la boisson offerte de la carte de fidélité">🎁 Fidélité</span>}
                         {i.tag && <span className="badge badge--soft">{i.tag}</span>}
                       </span>
                     </td>
@@ -320,6 +322,10 @@ function ItemFields({ value: f, categories, isNew, onChange }: {
       <label className="check form__full">
         <input type="checkbox" checked={f.featured} onChange={(e) => onChange({ ...f, featured: e.target.checked })} />
         Afficher dans « Produits populaires » sur l’accueil
+      </label>
+      <label className="check form__full">
+        <input type="checkbox" checked={f.loyaltyReward} onChange={(e) => onChange({ ...f, loyaltyReward: e.target.checked })} />
+        🎁 Au choix pour la boisson offerte (carte de fidélité)
       </label>
       <label className="check form__full">
         <input type="checkbox" checked={f.available} onChange={(e) => onChange({ ...f, available: e.target.checked })} />

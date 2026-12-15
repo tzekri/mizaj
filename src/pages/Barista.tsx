@@ -32,7 +32,7 @@ import PartnersAdmin from './PartnersAdmin';
 import WeeklyAdsAdmin from './WeeklyAdsAdmin';
 import LinksAdmin from './LinksAdmin';
 import { IngredientThumb, JuiceGlass } from '../components/juice';
-import { LoyaltyStamps, loyaltyText } from '../components/loyalty';
+import { LoyaltyStamps, loyaltyText, RewardChoices } from '../components/loyalty';
 
 /** Codes des smoothies (préfixe d'origine « JUS » gardé : les codes déjà émis restent valables) ; « MIZAJ-JUS: » : codes générés des premières versions (ancien nom « Mizaj »). */
 const JUICE_QR_PREFIXES = ['MIZAJE-JUS:', 'MIZAJ-JUS:'];
@@ -532,6 +532,7 @@ function LoyaltyPanel({ card, busy, onStamp, onReward, onUndo }: {
           🎁 Servir la boisson offerte
         </button>
       )}
+      {l.rewards > 0 && <RewardChoices compact />}
       {left > 0 ? (
         <div className="loyalty-panel__stamp">
           {left > 1 && (
