@@ -1,0 +1,28 @@
+package ma.mizaje.repo;
+
+import java.time.Instant;
+import java.util.Optional;
+import ma.mizaje.domain.Customer;
+import ma.mizaje.domain.LoyaltyEvent;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+public interface LoyaltyEventRepository extends JpaRepository<LoyaltyEvent, Long> {
+
+	Optional<LoyaltyEvent> findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(Customer customer);
+
+	/** Tampons posés depuis `from` (tous coffee shops, ou celui du barista). */
+	@Query("select coalesce(sum(e.stamps), 0) from LoyaltyEvent e where e.createdAt >= :from and e.cancelledAt is null")
+	long sumStampsSince(Instant from);
+
+	@Query("select coalesce(sum(e.stamps), 0) from LoyaltyEvent e where e.createdAt >= :from and e.shop = :shop and e.cancelledAt is null")
+	long sumStampsSinceInShop(Instant from, String shop);
+
+	long countByCreatedAtGreaterThanEqualAndRewardUsedTrueAndCancelledAtIsNull(Instant from);
+
+	/** Tampons posés sur la carte d'un client depuis `from` (limite par jour). */
+	@Query("select coalesce(sum(e.stamps), 0) from LoyaltyEvent e where e.customer = :customer and e.createdAt >= :from and e.cancelledAt is null")
+	long sumStampsOfCustomerSince(Customer customer, Instant from);
+
+	long countByCreatedAtGreaterThanEqualAndShopAndRewardUsedTrueAndCancelledAtIsNull(Instant from, String shop);
+}

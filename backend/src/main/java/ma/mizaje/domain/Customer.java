@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import org.hibernate.annotations.ColumnDefault;
 
 /** Client abonné, identifié par son numéro de téléphone (validé par code WhatsApp). */
 @Entity
@@ -37,6 +38,16 @@ public class Customer {
 	@ManyToOne(fetch = FetchType.LAZY)
 	private Plan preferredPlan;
 
+	/** Carte de fidélité : tampons de la carte en cours (une boisson achetée = un tampon). */
+	@ColumnDefault("0")
+	@Column(nullable = false)
+	private int loyaltyStamps;
+
+	/** Boissons offertes gagnées (carte complète) et pas encore servies. */
+	@ColumnDefault("0")
+	@Column(nullable = false)
+	private int loyaltyRewards;
+
 	protected Customer() {
 	}
 
@@ -56,4 +67,8 @@ public class Customer {
 	public Instant getCreatedAt() { return createdAt; }
 	public Plan getPreferredPlan() { return preferredPlan; }
 	public void setPreferredPlan(Plan preferredPlan) { this.preferredPlan = preferredPlan; }
+	public int getLoyaltyStamps() { return loyaltyStamps; }
+	public void setLoyaltyStamps(int loyaltyStamps) { this.loyaltyStamps = loyaltyStamps; }
+	public int getLoyaltyRewards() { return loyaltyRewards; }
+	public void setLoyaltyRewards(int loyaltyRewards) { this.loyaltyRewards = loyaltyRewards; }
 }

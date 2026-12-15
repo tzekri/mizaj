@@ -114,7 +114,7 @@ type Step = 'form' | 'code' | 'recover';
  * - sans code (par défaut) : carte créée directement ; un numéro déjà inscrit se récupère avec un code donné en caisse ;
  * - avec code (Twilio configuré) : code reçu sur WhatsApp ou par SMS.
  */
-function SignupForm({ plan }: { plan?: Plan }) {
+export function SignupForm({ plan, free = false }: { plan?: Plan; free?: boolean }) {
   const navigate = useNavigate();
   const [verification, setVerification] = useState<boolean | null>(null);
   const [maxPerDay, setMaxPerDay] = useState(0);
@@ -292,7 +292,7 @@ function SignupForm({ plan }: { plan?: Plan }) {
 
   return (
     <form className="sub-form" onSubmit={submit}>
-      <p className="eyebrow">2. Créez votre carte</p>
+      <p className="eyebrow">{free ? 'Créez votre carte gratuite' : '2. Créez votre carte'}</p>
       {plan && (
         <div className="sub-recap">
           <span>{plan.name}</span>
@@ -316,14 +316,14 @@ function SignupForm({ plan }: { plan?: Plan }) {
         <input autoComplete="given-name" maxLength={60} value={firstName} onChange={(e) => setFirstName(e.target.value)} />
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="btn btn--accent btn--block" disabled={busy || !plan || verification === null}>
+      <button className="btn btn--accent btn--block" disabled={busy || (!plan && !free) || verification === null}>
         {verification ? <Whatsapp size={18} /> : null}
         {busy ? 'Un instant…' : verification ? 'Recevoir mon code' : 'Créer ma carte'}
       </button>
       <button type="button" className="link sub-resend" onClick={() => { setStep('recover'); setNotice(null); setError(null); }}>
         J’ai déjà une carte (nouveau téléphone)
       </button>
-      {maxPerDay > 0 && (
+      {maxPerDay > 0 && !free && (
         <p className="sub-legal">
           Avec l’abonnement : {maxPerDay} boisson{maxPerDay > 1 ? 's' : ''} au maximum par jour.
         </p>

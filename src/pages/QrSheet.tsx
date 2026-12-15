@@ -9,6 +9,7 @@ const CTA: Record<string, string> = {
   accueil: 'Découvrez Kidima',
   menu: 'Notre carte et nos prix',
   abonnement: 'Votre café du quotidien à prix doux',
+  fidelite: 'Gratuite : la 10ᵉ boisson offerte',
   'ma-carte': 'Votre carte et vos boissons restantes',
   smoothie: 'Composez votre smoothie',
   defi: 'Arrêtez le chrono pile sur 10.00 s',

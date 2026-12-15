@@ -16,6 +16,7 @@ import ma.mizaje.repo.SubscriptionRepository;
 import ma.mizaje.web.ApiException;
 import ma.mizaje.web.dto.Dtos.CardView;
 import ma.mizaje.web.dto.Dtos.HistoryEntry;
+import ma.mizaje.web.dto.Dtos.LoyaltyView;
 import ma.mizaje.web.dto.Dtos.PlanView;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -83,6 +84,22 @@ public class CardService {
 		return customer;
 	}
 
+	/**
+	 * Carte créée par le barista au comptoir (fidélité) : le numéro est donné de vive voix par le client présent.
+	 * Un numéro déjà inscrit ouvre simplement sa carte. Le client l'ouvre ensuite sur son téléphone avec un code de récupération.
+	 */
+	@Transactional
+	public Customer findOrCreateAtCounter(String rawPhone, String firstName) {
+		String phone = PhoneNumbers.normalize(rawPhone);
+		Customer customer = customers.findByPhone(phone)
+				.orElseGet(() -> customers.save(new Customer(phone, firstName == null || firstName.isBlank() ? null : firstName.trim(),
+						newToken(), Instant.now(clock))));
+		if (customer.getFirstName() == null && firstName != null && !firstName.isBlank()) {
+			customer.setFirstName(firstName.trim());
+		}
+		return customer;
+	}
+
 	@Transactional(readOnly = true)
 	public CardView card(long customerId) {
 		return view(load(customerId));
@@ -129,7 +146,9 @@ public class CardService {
 				history,
 				current == null ? 0 : (int) redemptions.countBySubscriptionAndRedeemedAtGreaterThanEqualAndCancelledAtIsNull(current,
 						LocalDate.now(clock.withZone(zone)).atStartOfDay(zone).toInstant()),
-				plans.maxPerDay());
+				plans.maxPerDay(),
+				new LoyaltyView(customer.getLoyaltyStamps(), Loyalty.STAMPS_FOR_REWARD, customer.getLoyaltyRewards(), null, null, 0,
+						Loyalty.MAX_STAMPS_PER_DAY));
 	}
 
 	private Customer load(long customerId) {

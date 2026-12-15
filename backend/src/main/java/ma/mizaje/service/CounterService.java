@@ -7,16 +7,19 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
 import ma.mizaje.domain.Customer;
+import ma.mizaje.domain.LoyaltyEvent;
 import ma.mizaje.domain.Plan;
 import ma.mizaje.domain.Redemption;
 import ma.mizaje.domain.StaffUser;
 import ma.mizaje.domain.Subscription;
 import ma.mizaje.domain.SubscriptionStatus;
 import ma.mizaje.repo.CustomerRepository;
+import ma.mizaje.repo.LoyaltyEventRepository;
 import ma.mizaje.repo.RedemptionRepository;
 import ma.mizaje.repo.StaffUserRepository;
 import ma.mizaje.repo.SubscriptionRepository;
 import ma.mizaje.web.ApiException;
+import ma.mizaje.web.dto.Dtos.LoyaltyView;
 import ma.mizaje.web.dto.Dtos.PlanView;
 import ma.mizaje.web.dto.Dtos.StaffCardView;
 import ma.mizaje.web.dto.Dtos.TodayView;
@@ -40,16 +43,21 @@ public class CounterService {
 	private final RedemptionRepository redemptions;
 	private final StaffUserRepository staffUsers;
 	private final PlanService plans;
+	private final LoyaltyEventRepository loyaltyEvents;
+	private final CardService cards;
 	private final Clock clock;
 	private final ZoneId zone;
 
 	public CounterService(CustomerRepository customers, SubscriptionRepository subscriptions,
-			RedemptionRepository redemptions, StaffUserRepository staffUsers, PlanService plans, Clock clock, ZoneId appZone) {
+			RedemptionRepository redemptions, StaffUserRepository staffUsers, PlanService plans,
+			LoyaltyEventRepository loyaltyEvents, CardService cards, Clock clock, ZoneId appZone) {
 		this.customers = customers;
 		this.subscriptions = subscriptions;
 		this.redemptions = redemptions;
 		this.staffUsers = staffUsers;
 		this.plans = plans;
+		this.loyaltyEvents = loyaltyEvents;
+		this.cards = cards;
 		this.clock = clock;
 		this.zone = appZone;
 	}
@@ -70,7 +78,83 @@ public class CounterService {
 	@Transactional(readOnly = true)
 	public StaffCardView byPhone(String rawPhone) {
 		Customer customer = customers.findByPhone(PhoneNumbers.normalize(rawPhone))
-				.orElseThrow(() -> ApiException.notFound("Aucun compte avec ce numéro. Le client doit d'abord s'inscrire sur la page Abonnement."));
+				.orElseThrow(() -> ApiException.notFound("NO_ACCOUNT", "Aucune carte Kidima avec ce numéro. Créez-lui sa carte de fidélité, "
+						+ "ou il s'inscrit lui-même sur kidima.ma/fidelite."));
+		return view(customer);
+	}
+
+	/** Carte créée au comptoir (client sans téléphone sous la main ou pressé) ; un numéro déjà inscrit ouvre sa carte. */
+	@Transactional
+	public StaffCardView signupAtCounter(String rawPhone, String firstName) {
+		return view(cards.findOrCreateAtCounter(rawPhone, firstName));
+	}
+
+	/**
+	 * Boissons achetées : un tampon chacune. Toutes les {@link Loyalty#STAMPS_FOR_REWARD} boissons, la carte est complète
+	 * et une boisson offerte est créditée ; les tampons en trop commencent la carte suivante.
+	 */
+	@Transactional
+	public StaffCardView stamp(long customerId, long staffId, int count, boolean force) {
+		if (count < 1 || count > 10) {
+			throw ApiException.badRequest("Entre 1 et 10 tampons à la fois.");
+		}
+		Customer customer = loadCustomer(customerId);
+		Instant now = Instant.now(clock);
+		// Limite par jour : « En ajouter quand même » (force) ne sert qu'au double scan, pas à dépasser la limite
+		long today = loyaltyEvents.sumStampsOfCustomerSince(customer, startOfToday());
+		if (today + count > Loyalty.MAX_STAMPS_PER_DAY) {
+			long left = Math.max(0, Loyalty.MAX_STAMPS_PER_DAY - today);
+			throw ApiException.conflict("DAILY_LIMIT", "Fidélité : " + Loyalty.MAX_STAMPS_PER_DAY + " tampons au maximum par jour. "
+					+ (left == 0 ? "Déjà atteint aujourd'hui pour ce client : prochain tampon demain." : "Encore " + left + (left > 1 ? " possibles" : " possible") + " aujourd'hui."));
+		}
+		if (!force) {
+			loyaltyEvents.findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(customer)
+					.filter(e -> e.getStamps() > 0 && e.getCreatedAt().isAfter(now.minus(DOUBLE_SCAN_WINDOW)))
+					.ifPresent(e -> {
+						long seconds = Duration.between(e.getCreatedAt(), now).toSeconds();
+						throw ApiException.conflict("RECENT", "Un tampon a déjà été posé sur cette carte il y a " + seconds + " s. En ajouter quand même ?");
+					});
+		}
+		loyaltyEvents.save(new LoyaltyEvent(customer, loadStaff(staffId), now, count, false));
+		int total = customer.getLoyaltyStamps() + count;
+		customer.setLoyaltyStamps(total % Loyalty.STAMPS_FOR_REWARD);
+		customer.setLoyaltyRewards(customer.getLoyaltyRewards() + total / Loyalty.STAMPS_FOR_REWARD);
+		return view(customer);
+	}
+
+	/** Boisson offerte servie (carte complète). */
+	@Transactional
+	public StaffCardView useReward(long customerId, long staffId) {
+		Customer customer = loadCustomer(customerId);
+		if (customer.getLoyaltyRewards() <= 0) {
+			throw ApiException.conflict("NO_REWARD", "Pas de boisson offerte sur cette carte pour le moment : il faut "
+					+ Loyalty.STAMPS_FOR_REWARD + " tampons.");
+		}
+		loyaltyEvents.save(new LoyaltyEvent(customer, loadStaff(staffId), Instant.now(clock), 0, true));
+		customer.setLoyaltyRewards(customer.getLoyaltyRewards() - 1);
+		return view(customer);
+	}
+
+	/** Annule la dernière opération de fidélité (erreur de manipulation), dans le même délai que les validations. */
+	@Transactional
+	public StaffCardView undoLoyalty(long eventId) {
+		LoyaltyEvent event = loyaltyEvents.findById(eventId).orElseThrow(() -> ApiException.notFound("Opération introuvable."));
+		Instant now = Instant.now(clock);
+		if (event.getCancelledAt() != null) {
+			throw ApiException.conflict("ALREADY_CANCELLED", "Cette opération a déjà été annulée.");
+		}
+		if (event.getCreatedAt().isBefore(now.minus(UNDO_WINDOW))) {
+			throw ApiException.conflict("TOO_LATE", "Une opération ne peut être annulée que dans les " + UNDO_WINDOW.toMinutes() + " minutes.");
+		}
+		Customer customer = event.getCustomer();
+		boolean latest = loyaltyEvents.findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(customer)
+				.map(e -> e.getId().equals(event.getId())).orElse(false);
+		if (!latest) {
+			throw ApiException.conflict("NOT_LATEST", "Seule la dernière opération de la carte peut être annulée.");
+		}
+		event.cancel(now);
+		customer.setLoyaltyStamps(event.getStampsBefore());
+		customer.setLoyaltyRewards(event.getRewardsBefore());
 		return view(customer);
 	}
 
@@ -151,10 +235,12 @@ public class CounterService {
 		String shop = staff.getShop();
 		if (shop == null) {
 			return new TodayView(null, redemptions.countByRedeemedAtGreaterThanEqualAndCancelledAtIsNull(startOfDay),
-					subscriptions.countByActivatedAtGreaterThanEqual(startOfDay));
+					subscriptions.countByActivatedAtGreaterThanEqual(startOfDay), loyaltyEvents.sumStampsSince(startOfDay),
+					loyaltyEvents.countByCreatedAtGreaterThanEqualAndRewardUsedTrueAndCancelledAtIsNull(startOfDay));
 		}
 		return new TodayView(shop, redemptions.countByRedeemedAtGreaterThanEqualAndShopAndCancelledAtIsNull(startOfDay, shop),
-				subscriptions.countByActivatedAtGreaterThanEqualAndShop(startOfDay, shop));
+				subscriptions.countByActivatedAtGreaterThanEqualAndShop(startOfDay, shop), loyaltyEvents.sumStampsSinceInShop(startOfDay, shop),
+				loyaltyEvents.countByCreatedAtGreaterThanEqualAndShopAndRewardUsedTrueAndCancelledAtIsNull(startOfDay, shop));
 	}
 
 	private StaffCardView view(Customer customer) {
@@ -178,7 +264,16 @@ public class CounterService {
 				PlanView.of(displayed),
 				PlanView.of(plans.proposed(customer)),
 				current == null ? 0 : (int) redemptions.countBySubscriptionAndRedeemedAtGreaterThanEqualAndCancelledAtIsNull(current, startOfToday()),
-				plans.maxPerDay());
+				plans.maxPerDay(),
+				loyalty(customer, now));
+	}
+
+	private LoyaltyView loyalty(Customer customer, Instant now) {
+		Optional<LoyaltyEvent> last = loyaltyEvents.findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(customer);
+		return new LoyaltyView(customer.getLoyaltyStamps(), Loyalty.STAMPS_FOR_REWARD, customer.getLoyaltyRewards(),
+				last.map(LoyaltyEvent::getCreatedAt).orElse(null),
+				last.filter(e -> e.getCreatedAt().isAfter(now.minus(UNDO_WINDOW))).map(LoyaltyEvent::getId).orElse(null),
+				(int) loyaltyEvents.sumStampsOfCustomerSince(customer, startOfToday()), Loyalty.MAX_STAMPS_PER_DAY);
 	}
 
 	private Instant startOfToday() {

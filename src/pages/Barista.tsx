@@ -32,6 +32,7 @@ import PartnersAdmin from './PartnersAdmin';
 import WeeklyAdsAdmin from './WeeklyAdsAdmin';
 import LinksAdmin from './LinksAdmin';
 import { IngredientThumb, JuiceGlass } from '../components/juice';
+import { LoyaltyStamps, loyaltyText } from '../components/loyalty';
 
 /** Codes des smoothies (préfixe d'origine « JUS » gardé : les codes déjà émis restent valables) ; « MIZAJ-JUS: » : codes générés des premières versions (ancien nom « Mizaj »). */
 const JUICE_QR_PREFIXES = ['MIZAJE-JUS:', 'MIZAJ-JUS:'];
@@ -143,6 +144,8 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
   const [phone, setPhone] = useState('');
   const [plans, setPlans] = useState<Plan[]>([]);
   const [planCode, setPlanCode] = useState('');
+  /** Numéro cherché sans carte : on propose de créer sa carte de fidélité au comptoir. */
+  const [newPhone, setNewPhone] = useState<string | null>(null);
 
   useEffect(() => {
     api.plans().then(setPlans).catch(() => {});
@@ -175,6 +178,7 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
         setCard(null);
         setJuice(null);
         setPrize(null);
+        setNewPhone(null);
         if (data.toUpperCase().startsWith(PRIZE_QR_PREFIX)) setPrize(await api.chronoScan(data));
         else if (JUICE_QR_PREFIXES.some((p) => data.toUpperCase().startsWith(p))) setJuice(await api.juiceScan(data));
         else setCard(await api.scan(data));
@@ -197,11 +201,18 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
       setCard(null);
       setJuice(null);
       setPrize(null);
+      setNewPhone(null);
       if (compact.length === 6) setJuice(await api.juiceScan(compact));
       else if (compact.length === 7 && /[a-z]/i.test(compact)) setPrize(await api.chronoScan(compact));
       else setCard(await api.lookup(phone));
       setPhone('');
     } catch (err) {
+      // Numéro sans carte : formulaire de création de la carte de fidélité
+      if ((err as ApiError).code === 'NO_ACCOUNT') {
+        setNewPhone(phone.trim());
+        setPhone('');
+        return;
+      }
       fail(err);
     } finally {
       setBusy(false);
@@ -264,6 +275,44 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
     run(() => api.undo(card.undoableRedemptionId!), (c) => `Validation annulée — reste ${c.drinksLeft} / ${c.drinksTotal} (${c.plan.unitPlural}).`);
   }
 
+  function stamp(count: number) {
+    if (!card) return;
+    run(
+      (force) => api.stamp(card.customerId, count, force),
+      (c) => (c.loyalty.rewards > card.loyalty.rewards
+        ? `Carte complète 🎉 — une boisson offerte est créditée (${loyaltyText(c.loyalty)})`
+        : `${count} tampon${count > 1 ? 's' : ''} ✓ — ${c.loyalty.stamps} / ${c.loyalty.goal}.`),
+      'RECENT',
+    );
+  }
+
+  function loyaltyReward() {
+    if (!card) return;
+    if (!confirm('Servir la boisson offerte de la carte de fidélité ?')) return;
+    run(() => api.loyaltyReward(card.customerId), () => 'Boisson offerte servie ✓ — nouvelle carte de fidélité en cours.');
+  }
+
+  function loyaltyUndo() {
+    if (!card?.loyalty.undoableEventId) return;
+    if (!confirm('Annuler la dernière opération de la carte de fidélité ?')) return;
+    run(() => api.loyaltyUndo(card.loyalty.undoableEventId!), (c) => `Opération annulée — ${c.loyalty.stamps} / ${c.loyalty.goal} tampons.`);
+  }
+
+  async function createCard(phoneNumber: string, firstName: string) {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const created = await api.counterSignup(phoneNumber, firstName || undefined);
+      setNewPhone(null);
+      setCard(created);
+      setNotice({ kind: 'ok', text: 'Carte créée ✓ — posez le tampon de cette boisson. Le client ouvre sa carte avec le code de récupération ci-dessous.' });
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function serveJuice() {
     if (!juice) return;
     setBusy(true);
@@ -295,6 +344,7 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
   }
 
   function reset() {
+    setNewPhone(null);
     setCard(null);
     setJuice(null);
     setPrize(null);
@@ -308,9 +358,10 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
           <div className="today">
             <div><strong>{today.redemptions}</strong><span>boissons validées aujourd’hui</span></div>
             <div><strong>{today.activations}</strong><span>abonnements activés</span></div>
+            <div><strong>{today.stamps}</strong><span>tampons fidélité</span></div>
           </div>
         )}
-        {card || juice || prize ? (
+        {card || juice || prize || newPhone ? (
           <button className="btn btn--accent btn--block" onClick={reset}>Scanner un autre client</button>
         ) : (
           <Scanner onResult={onScan} paused={busy} />
@@ -327,6 +378,8 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
           <PrizePanel prize={prize} busy={busy} onRedeem={redeemPrize} />
         ) : juice ? (
           <JuicePanel order={juice} busy={busy} onServe={serveJuice} />
+        ) : newPhone ? (
+          <NewCustomerPanel phone={newPhone} busy={busy} onCreate={createCard} />
         ) : card ? (
           <CustomerPanel
             card={card}
@@ -337,11 +390,15 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
             onRedeem={redeem}
             onActivate={activate}
             onUndo={undo}
+            onStamp={stamp}
+            onLoyaltyReward={loyaltyReward}
+            onLoyaltyUndo={loyaltyUndo}
           />
         ) : (
           <div className="counter__empty">
             <h2>Scannez la carte du client</h2>
-            <p>Le client présente son QR code « Ma carte » (abonnement) ou le code de son smoothie composé devant la caméra.</p>
+            <p>Le client présente son QR code « Ma carte » (abonnement et fidélité) ou le code de son smoothie composé devant la caméra.
+              Pas encore de carte ? Tapez son numéro ci-contre pour la créer.</p>
           </div>
         )}
       </div>
@@ -358,6 +415,9 @@ function CustomerPanel({
   onRedeem,
   onActivate,
   onUndo,
+  onStamp,
+  onLoyaltyReward,
+  onLoyaltyUndo,
 }: {
   card: StaffCard;
   busy: boolean;
@@ -367,6 +427,9 @@ function CustomerPanel({
   onRedeem: () => void;
   onActivate: () => void;
   onUndo: () => void;
+  onStamp: (count: number) => void;
+  onLoyaltyReward: () => void;
+  onLoyaltyUndo: () => void;
 }) {
   const active = card.status === 'ACTIVE';
   const limitReached = active && card.maxPerDay > 0 && card.drinksToday >= card.maxPerDay;
@@ -378,7 +441,7 @@ function CustomerPanel({
         <div>
           <h2>{card.firstName || 'Client sans prénom'}</h2>
           <p>{card.phone} · client depuis le {fmtDate(card.memberSince)}</p>
-          <p className="customer__plan">Formule {card.plan.name}</p>
+          {card.status !== 'NONE' && <p className="customer__plan">Formule {card.plan.name}</p>}
         </div>
         <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>
       </div>
@@ -391,7 +454,7 @@ function CustomerPanel({
       )}
       {card.status === 'EXPIRED' && <p className="customer__msg">Abonnement terminé le {fmtDate(card.expiresAt)}.</p>}
       {card.status === 'EMPTY' && <p className="customer__msg">Toutes les boissons de la formule ({card.drinksTotal} {unitPlural}) ont été servies.</p>}
-      {card.status === 'NONE' && <p className="customer__msg">Compte créé, abonnement jamais activé : encaissez la formule choisie puis activez.</p>}
+      {card.status === 'NONE' && <p className="customer__msg">Pas d’abonnement. Si le client en prend un : encaissez la formule puis activez-la plus bas.</p>}
       {active && card.maxPerDay > 0 && (
         <p className={`customer__today ${limitReached ? 'customer__today--full' : ''}`}>
           Aujourd’hui : <b>{card.drinksToday} / {card.maxPerDay}</b> {card.maxPerDay > 1 ? unitPlural : unit}
@@ -399,6 +462,8 @@ function CustomerPanel({
         </p>
       )}
       {card.lastRedemptionAt && <p className="customer__last">Dernière validation : {fmtDateTime(card.lastRedemptionAt)}</p>}
+
+      <LoyaltyPanel card={card} busy={busy} onStamp={onStamp} onReward={onLoyaltyReward} onUndo={onLoyaltyUndo} />
 
       {plans.length > 1 && (
         <label className="plan-switch">
@@ -420,7 +485,7 @@ function CustomerPanel({
             {limitReached ? `Limite de ${card.maxPerDay} par jour atteinte` : `Valider 1 ${unit}`}
           </button>
         ) : (
-          <button className="btn btn--accent btn--xl" disabled={busy} onClick={onActivate}>
+          <button className={`btn ${card.status === 'NONE' ? 'btn--outline' : 'btn--accent btn--xl'}`} disabled={busy} onClick={onActivate}>
             {card.status === 'NONE' ? 'Activer' : 'Renouveler'} {chosen.name} — {chosen.price} DH encaissés
           </button>
         )}
@@ -435,6 +500,88 @@ function CustomerPanel({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * Carte de fidélité au comptoir : une boisson payée = un tampon (plusieurs pour une commande groupée).
+ * Les boissons de l'abonnement ne donnent pas de tampon (déjà payées d'avance).
+ */
+function LoyaltyPanel({ card, busy, onStamp, onReward, onUndo }: {
+  card: StaffCard;
+  busy: boolean;
+  onStamp: (count: number) => void;
+  onReward: () => void;
+  onUndo: () => void;
+}) {
+  const [count, setCount] = useState(1);
+  useEffect(() => setCount(1), [card.customerId, card.loyalty.lastAt]);
+  const l = card.loyalty;
+  // Limite par jour et par client : le sélecteur ne propose que ce qui reste aujourd'hui
+  const left = Math.max(0, l.maxPerDay - l.stampsToday);
+  return (
+    <section className="loyalty-panel">
+      <div className="loyalty-panel__head">
+        <h3>Carte de fidélité</h3>
+        <span>{l.stamps} / {l.goal}</span>
+      </div>
+      <LoyaltyStamps loyalty={l} compact />
+      <p className={`loyalty-panel__msg ${l.rewards > 0 ? 'loyalty-panel__msg--gift' : ''}`}>{loyaltyText(l)}</p>
+      {l.rewards > 0 && (
+        <button className="btn btn--accent btn--block" disabled={busy} onClick={onReward}>
+          🎁 Servir la boisson offerte
+        </button>
+      )}
+      {left > 0 ? (
+        <div className="loyalty-panel__stamp">
+          {left > 1 && (
+            <div className="stepper" role="group" aria-label="Nombre de boissons payées">
+              <button type="button" disabled={busy || count <= 1} onClick={() => setCount((c) => c - 1)} aria-label="Moins">−</button>
+              <b>{count}</b>
+              <button type="button" disabled={busy || count >= left} onClick={() => setCount((c) => c + 1)} aria-label="Plus">+</button>
+            </div>
+          )}
+          <button className="btn btn--copper" disabled={busy} onClick={() => onStamp(Math.min(count, left))}>
+            ☕ Tamponner {Math.min(count, left)} boisson{Math.min(count, left) > 1 ? 's' : ''} payée{Math.min(count, left) > 1 ? 's' : ''}
+          </button>
+        </div>
+      ) : null}
+      <p className={`loyalty-panel__today ${left === 0 ? 'loyalty-panel__today--full' : ''}`}>
+        Aujourd’hui : {l.stampsToday} / {l.maxPerDay} tampon{l.maxPerDay > 1 ? 's' : ''}
+        {left === 0 && ' — limite du jour atteinte, prochain tampon demain'}
+      </p>
+      {l.undoableEventId && (
+        <button className="link" disabled={busy} onClick={onUndo}>Annuler la dernière opération fidélité</button>
+      )}
+    </section>
+  );
+}
+
+/** Numéro sans carte Kidima : le barista crée la carte de fidélité du client présent. */
+function NewCustomerPanel({ phone, busy, onCreate }: { phone: string; busy: boolean; onCreate: (phone: string, firstName: string) => void }) {
+  const [number, setNumber] = useState(phone);
+  const [firstName, setFirstName] = useState('');
+  return (
+    <form
+      className="customer new-customer"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onCreate(number, firstName.trim());
+      }}
+    >
+      <h2>Nouvelle carte de fidélité</h2>
+      <p className="customer__msg">Aucune carte avec ce numéro. Créez-la maintenant : le client gagne son premier tampon tout de suite.</p>
+      <label>
+        Numéro du client
+        <input type="tel" inputMode="tel" value={number} onChange={(e) => setNumber(e.target.value)} required />
+      </label>
+      <label>
+        Prénom <span className="optional">(facultatif)</span>
+        <input maxLength={60} value={firstName} onChange={(e) => setFirstName(e.target.value)} autoFocus />
+      </label>
+      <button className="btn btn--accent btn--block" disabled={busy || !number.trim()}>Créer la carte</button>
+      <p className="sub-legal">Le client peut aussi la créer lui-même sur kidima.ma/fidelite.</p>
+    </form>
   );
 }
 

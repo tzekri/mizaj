@@ -14,6 +14,21 @@ export type Plan = {
 };
 export type PlanInput = Omit<Plan, 'code'>;
 
+/**
+ * Carte de fidélité : stamps tampons sur goal (une boisson achetée = un tampon), puis une boisson offerte ;
+ * rewards : boissons offertes à servir ; undoableEventId : dernière opération annulable (barista).
+ */
+export type Loyalty = {
+  stamps: number;
+  goal: number;
+  rewards: number;
+  lastAt?: string;
+  undoableEventId?: number;
+  /** Tampons posés aujourd'hui (côté barista) ; maxPerDay : limite par jour et par client. */
+  stampsToday: number;
+  maxPerDay: number;
+};
+
 export type Card = {
   firstName?: string;
   phone: string;
@@ -28,6 +43,7 @@ export type Card = {
   /** Boissons servies aujourd'hui ; maxPerDay : limite par jour (0 = sans limite). */
   drinksToday: number;
   maxPerDay: number;
+  loyalty: Loyalty;
 };
 
 export type OtpStart = {
@@ -59,9 +75,11 @@ export type StaffCard = {
   /** Boissons servies aujourd'hui ; maxPerDay : limite par jour (0 = sans limite). */
   drinksToday: number;
   maxPerDay: number;
+  loyalty: Loyalty;
 };
 
-export type Today = { shop?: string; redemptions: number; activations: number };
+/** stamps : tampons de fidélité posés aujourd'hui ; rewards : boissons offertes servies. */
+export type Today = { shop?: string; redemptions: number; activations: number; stamps: number; rewards: number };
 export type Stats = {
   customers: number;
   activeSubscriptions: number;
@@ -384,6 +402,14 @@ export const api = {
   recoveryCode: (customerId: number) =>
     request<{ code: string; expiresAt: string }>('POST', `/api/staff/customers/${customerId}/recovery-code`, undefined, staffSession.get()?.token),
   today: () => request<Today>('GET', '/api/staff/today', undefined, staffSession.get()?.token),
+  counterSignup: (phone: string, firstName?: string) =>
+    request<StaffCard>('POST', '/api/staff/customers', { phone, firstName }, staffSession.get()?.token),
+  stamp: (id: number, count: number, force = false) =>
+    request<StaffCard>('POST', `/api/staff/customers/${id}/stamps`, { count, force }, staffSession.get()?.token),
+  loyaltyReward: (id: number) =>
+    request<StaffCard>('POST', `/api/staff/customers/${id}/loyalty-reward`, undefined, staffSession.get()?.token),
+  loyaltyUndo: (eventId: number) =>
+    request<StaffCard>('POST', `/api/staff/loyalty/${eventId}/undo`, undefined, staffSession.get()?.token),
 
   subscriptionRules: () => request<{ maxPerDay: number }>('GET', '/api/admin/subscription-rules', undefined, staffSession.get()?.token),
   saveSubscriptionRules: (maxPerDay: number) =>
@@ -507,7 +533,7 @@ export const fmtDateTime = (iso?: string) =>
 export const daysLeft = (iso?: string) => (iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)) : 0);
 
 export const STATUS_LABEL: Record<Status, string> = {
-  NONE: 'En attente d’activation',
+  NONE: 'Sans abonnement',
   ACTIVE: 'Abonnement actif',
   EMPTY: 'Espressos épuisés',
   EXPIRED: 'Abonnement expiré',

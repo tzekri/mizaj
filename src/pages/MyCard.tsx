@@ -15,6 +15,7 @@ import {
   type Plan,
 } from '../api';
 import { IngredientThumb, JuiceTicket } from '../components/juice';
+import { LoyaltyStamps, loyaltyText } from '../components/loyalty';
 import { BRAND } from '../config';
 import { Header } from '../components/Layout';
 import { Whatsapp } from '../components/Icons';
@@ -103,13 +104,13 @@ export default function MyCard() {
                 <div className="member-card__top">
                   <div>
                     <img className="member-card__brand" src="/brand/logo-mark.png" alt="Kidima Coffee House" />
-                    <span className="member-card__label">Formule {card.plan.name}</span>
+                    <span className="member-card__label">{card.status === 'NONE' ? 'Carte Kidima' : `Formule ${card.plan.name}`}</span>
                   </div>
-                  <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>
+                  {card.status !== 'NONE' && <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>}
                 </div>
                 <div className="member-card__qr">{qr ? <img src={qr} alt="Votre QR code Kidima" /> : <div className="qr-placeholder" />}</div>
                 <div className="member-card__name">
-                  <strong>{card.firstName || 'Abonné Kidima'}</strong>
+                  <strong>{card.firstName || 'Client Kidima'}</strong>
                   <span>{card.phone}</span>
                 </div>
                 {card.status === 'ACTIVE' && (
@@ -135,6 +136,18 @@ export default function MyCard() {
             </div>
 
             <div className="mycard__info">
+              <div className="loyalty-card">
+                <div className="loyalty-card__head">
+                  <h2>Ma carte de fidélité</h2>
+                  <span>{card.loyalty.stamps} / {card.loyalty.goal}</span>
+                </div>
+                <LoyaltyStamps loyalty={card.loyalty} />
+                <p className={card.loyalty.rewards > 0 ? 'loyalty-card__gift' : ''}>{loyaltyText(card.loyalty)}</p>
+                <p className="loyalty-card__how">
+                  À chaque boisson achetée, montrez votre QR code : le barista pose un tampon ({card.loyalty.maxPerDay} par jour au maximum).
+                  Après {card.loyalty.goal} boissons, la suivante est offerte.
+                </p>
+              </div>
               <StatusHelp card={card} onPlanChange={setCard} />
               {error && <p className="form-error">{error}</p>}
               <HomeScreenTip />
@@ -226,10 +239,10 @@ function StatusHelp({ card, onPlanChange }: { card: Card; onPlanChange: (c: Card
     case 'NONE':
       return (
         <div className="status-help">
-          <h2>Dernière étape : l’activation</h2>
+          <h2>L’abonnement, encore plus avantageux</h2>
           <p>
-            Présentez ce QR code au barista et réglez <b>{price} DH</b> en caisse. Votre formule est activée immédiatement :
-            <b> {drinks} {unitPlural}</b> pendant {days} jours.
+            Formule <b>{card.plan.name}</b> : <b>{drinks} {unitPlural}</b> pendant {days} jours pour <b>{price} DH</b>. Pour l’activer,
+            présentez ce QR code au barista et réglez en caisse.
           </p>
           {canChange && <PlanSwitcher current={card.plan} onChange={onPlanChange} />}
           <Link to="/nos-cafes" className="btn btn--outline btn--sm">Trouver un coffee shop</Link>

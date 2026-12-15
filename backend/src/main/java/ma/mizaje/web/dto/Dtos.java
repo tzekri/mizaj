@@ -79,7 +79,14 @@ public final class Dtos {
 	/** drinksToday : boissons servies aujourd'hui ; maxPerDay : limite par jour (0 = sans limite). */
 	public record CardView(String firstName, String phone, String qrToken, SubscriptionStatus status,
 			int drinksLeft, int drinksTotal, Instant activatedAt, Instant expiresAt, PlanView plan,
-			List<HistoryEntry> history, int drinksToday, int maxPerDay) {
+			List<HistoryEntry> history, int drinksToday, int maxPerDay, LoyaltyView loyalty) {
+	}
+
+	/**
+	 * Carte de fidélité : stamps tampons sur goal (une boisson achetée = un tampon), la boisson suivante est offerte ;
+	 * rewards : boissons offertes à servir ; undoableEventId : dernière opération encore annulable (côté barista).
+	 */
+	public record LoyaltyView(int stamps, int goal, int rewards, Instant lastAt, Long undoableEventId, int stampsToday, int maxPerDay) {
 	}
 
 	public record UpdateProfileRequest(@Size(max = 60) String firstName, @Size(max = 40) String planCode) {
@@ -97,7 +104,16 @@ public final class Dtos {
 	/** drinksToday : boissons servies aujourd'hui ; maxPerDay : limite par jour (0 = sans limite). */
 	public record StaffCardView(long customerId, String firstName, String phone, SubscriptionStatus status,
 			int drinksLeft, int drinksTotal, Instant activatedAt, Instant expiresAt, Instant lastRedemptionAt,
-			Long undoableRedemptionId, Instant memberSince, PlanView plan, PlanView preferredPlan, int drinksToday, int maxPerDay) {
+			Long undoableRedemptionId, Instant memberSince, PlanView plan, PlanView preferredPlan, int drinksToday, int maxPerDay,
+			LoyaltyView loyalty) {
+	}
+
+	/** Tampons de fidélité à poser : une boisson achetée = un tampon (plusieurs pour une commande groupée). */
+	public record StampRequest(@jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(10) int count, boolean force) {
+	}
+
+	/** Carte créée au comptoir pour un client qui ne l'a pas encore (fidélité). */
+	public record CounterSignupRequest(@NotBlank String phone, @Size(max = 60) String firstName) {
 	}
 
 	public record ScanRequest(@NotBlank String token) {
@@ -113,7 +129,7 @@ public final class Dtos {
 	public record ActivateRequest(@Size(max = 40) String planCode, boolean confirmReplace) {
 	}
 
-	public record TodayView(String shop, long redemptions, long activations) {
+	public record TodayView(String shop, long redemptions, long activations, long stamps, long rewards) {
 	}
 
 	// --- Administration ---

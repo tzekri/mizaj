@@ -14,6 +14,7 @@ export const GROUPS: Group[] = [
       { path: '/', title: 'Accueil', text: 'La page d’accueil du site.', file: 'accueil' },
       { path: '/menu', title: 'Menu', text: 'Toutes les boissons et leurs prix.', file: 'menu' },
       { path: '/abonnement', title: 'Abonnement', text: 'Créer sa carte d’abonnement en 30 secondes.', file: 'abonnement' },
+      { path: '/fidelite', title: 'Carte de fidélité', text: 'Le client crée sa carte gratuite : la 10ᵉ boisson offerte.', file: 'fidelite' },
       { path: '/ma-carte', title: 'Ma carte', text: 'Le client retrouve sa carte QR et ses boissons restantes.', file: 'ma-carte' },
       { path: '/smoothie', title: 'Compose ton smoothie', text: 'Le client compose son smoothie et le montre en caisse.', file: 'smoothie' },
       { path: '/defi', title: 'Défi 10 secondes', text: 'Le jeu du chrono, à jouer sur son téléphone.', file: 'defi' },

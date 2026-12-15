@@ -1351,3 +1351,51 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .chrono__qr > span:last-child { font-size: 0.92rem; line-height: 1.45; }
 .chrono__tv { display: inline-block; margin-top: 12px; padding: 7px 16px; border-radius: 999px; background: var(--accent-on-dark); color: var(--accent-dark); font-size: 0.85rem; font-weight: 800; text-decoration: none; }
 .chrono__tv:hover { background: var(--white); }
+
+/* Carte de fidélité : tampons (tasses) puis la case offerte */
+.stamps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.stamps li { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; border: 2px dashed rgba(11, 37, 69, 0.25); background: #fff;
+  color: rgba(11, 37, 69, 0.35); font-weight: 800; font-size: 0.95rem; }
+.stamps li.on { border: 2px solid var(--copper); background: var(--accent-soft); color: var(--accent); font-size: 1.5rem; }
+.stamps .stamps__gift { border-style: solid; border-color: var(--copper); background: var(--accent); font-size: 1.5rem; opacity: 0.45; }
+.stamps .stamps__gift.on { opacity: 1; box-shadow: 0 0 0 4px rgba(217, 164, 58, 0.35); animation: gift-pulse 1.6s ease-in-out infinite; }
+.stamps--compact { gap: 6px; }
+.stamps--compact li { font-size: 0.8rem; }
+.stamps--compact li.on, .stamps--compact .stamps__gift { font-size: 1.15rem; }
+@keyframes gift-pulse { 50% { transform: scale(1.08); } }
+
+.loyalty-card { padding: 22px; border-radius: var(--radius); background: var(--bg-cream); margin-bottom: 22px; }
+.loyalty-card__head, .loyalty-panel__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.loyalty-card__head h2 { margin: 0; font-size: 1.25rem; }
+.loyalty-card__head span, .loyalty-panel__head span { font-weight: 800; color: var(--gold-dark); }
+.loyalty-card > p { margin: 14px 0 0; font-weight: 700; color: var(--accent); }
+.loyalty-card .loyalty-card__gift { color: var(--green); font-size: 1.1rem; }
+.loyalty-card .loyalty-card__how { margin-top: 8px; font-weight: 400; font-size: 0.88rem; color: var(--muted); }
+
+.loyalty-panel { margin: 18px 0; padding: 16px; border-radius: 14px; background: var(--bg-cream); display: grid; gap: 12px; }
+.loyalty-panel__head { margin: 0; }
+.loyalty-panel__head h3 { margin: 0; font-size: 1.05rem; }
+.loyalty-panel__msg { margin: 0; font-weight: 700; color: var(--accent); }
+.loyalty-panel__msg--gift { color: var(--green); }
+.loyalty-panel__stamp { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.loyalty-panel__stamp .btn { flex: 1; }
+.loyalty-panel > .link { justify-self: start; }
+.stepper { display: inline-flex; align-items: center; border-radius: 999px; background: #fff; border: 1px solid rgba(11, 37, 69, 0.2); }
+.stepper button { width: 40px; height: 40px; border: 0; background: none; font-size: 1.3rem; font-weight: 800; color: var(--accent); cursor: pointer; }
+.stepper button:disabled { opacity: 0.3; cursor: default; }
+.stepper b { min-width: 24px; text-align: center; font-size: 1.1rem; }
+.new-customer { display: grid; gap: 12px; }
+.new-customer label { display: grid; gap: 6px; font-weight: 600; }
+.new-customer input { padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(11, 37, 69, 0.25); font: inherit; }
+.today { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+
+/* Page /fidelite */
+.loyalty-intro__demo { margin: 14px 0 26px; padding: 20px; border-radius: var(--radius); background: var(--bg-cream); max-width: 460px; }
+.loyalty-intro__demo p { margin: 12px 0 0; font-weight: 700; color: var(--accent); }
+.loyalty-steps { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 16px; }
+.loyalty-steps li { display: flex; gap: 16px; align-items: flex-start; }
+.loyalty-steps li > span { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-on-dark); font-weight: 800; }
+.loyalty-steps h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.loyalty-steps p { margin: 0; color: var(--muted); }
+.loyalty-panel__today { margin: 0; font-size: 0.88rem; color: var(--muted); }
+.loyalty-panel__today--full { color: var(--red); font-weight: 700; }

@@ -7,6 +7,8 @@ import ma.mizaje.security.Principals;
 import ma.mizaje.security.TokenService;
 import ma.mizaje.service.CounterService;
 import ma.mizaje.web.dto.Dtos.ActivateRequest;
+import ma.mizaje.web.dto.Dtos.CounterSignupRequest;
+import ma.mizaje.web.dto.Dtos.StampRequest;
 import ma.mizaje.otp.OtpService;
 import ma.mizaje.repo.CustomerRepository;
 import ma.mizaje.web.dto.Dtos.RecoveryCodeView;
@@ -81,6 +83,27 @@ public class StaffController {
 		var customer = customers.findById(id).orElseThrow(() -> ApiException.notFound("Client introuvable."));
 		var code = otp.issueRecoveryCode(customer.getPhone());
 		return new RecoveryCodeView(code.code(), code.expiresAt());
+	}
+
+	/** Carte de fidélité créée au comptoir à partir du numéro du client (ou carte existante de ce numéro). */
+	@PostMapping("/api/staff/customers")
+	StaffCardView signup(@Valid @RequestBody CounterSignupRequest req) {
+		return counter.signupAtCounter(req.phone(), req.firstName());
+	}
+
+	@PostMapping("/api/staff/customers/{id}/stamps")
+	StaffCardView stamp(@PathVariable long id, @Valid @RequestBody StampRequest req) {
+		return counter.stamp(id, Principals.currentId(), req.count(), req.force());
+	}
+
+	@PostMapping("/api/staff/customers/{id}/loyalty-reward")
+	StaffCardView useReward(@PathVariable long id) {
+		return counter.useReward(id, Principals.currentId());
+	}
+
+	@PostMapping("/api/staff/loyalty/{id}/undo")
+	StaffCardView undoLoyalty(@PathVariable long id) {
+		return counter.undoLoyalty(id);
 	}
 
 	@PostMapping("/api/staff/redemptions/{id}/undo")
