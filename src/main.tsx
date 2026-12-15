@@ -18,7 +18,7 @@ import Subscribe from './pages/Subscribe';
 import MyCard from './pages/MyCard';
 import LoyaltyPage from './pages/LoyaltyPage';
 import Barista from './pages/Barista';
-import Poster, { ChronoPoster } from './pages/Poster';
+import Poster, { ChronoPoster, LoyaltyPoster } from './pages/Poster';
 import Juice from './pages/Juice';
 import QrSheet from './pages/QrSheet';
 import LinksPage from './pages/LinksPage';
@@ -59,6 +59,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/barista" element={<Barista />} />
           <Route path="/affiche" element={<Poster />} />
           <Route path="/affiche/defi" element={<ChronoPoster />} />
+          <Route path="/affiche/fidelite" element={<LoyaltyPoster />} />
           <Route path="/qr" element={<QrSheet />} />
           <Route path="/liens" element={<LinksPage />} />
           <Route path="/smoothie" element={<Juice />} />

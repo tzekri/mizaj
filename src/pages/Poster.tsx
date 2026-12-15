@@ -5,6 +5,7 @@ import { BRAND, SITE_URL } from '../config';
 import { Header } from '../components/Layout';
 import { Whatsapp } from '../components/Icons';
 import LedDisplay from '../components/LedDisplay';
+import { LoyaltyStamps } from '../components/loyalty';
 
 /**
  * Affiche à imprimer pour la caisse : QR code vers la page Abonnement.
@@ -85,6 +86,34 @@ export function ChronoPoster() {
       }
       cta="Scannez et tentez votre chance"
       steps={['Scannez le QR code', 'Appuyez sur Démarrer', 'Arrêtez pile à 10.00 s', 'Montrez le bon en caisse']}
+    />
+  );
+}
+
+/** Affiche de la carte de fidélité : QR code vers /fidelite, avec la carte de tampons. */
+export function LoyaltyPoster() {
+  return (
+    <PosterPage
+      path="/fidelite"
+      title="Affiche « Carte de fidélité »"
+      file="kidima-qr-fidelite.png"
+      qrAlt="QR code vers la carte de fidélité"
+      share={(url) => `☕ Nouveau chez Kidima Coffee House : la carte de fidélité gratuite ! 9 boissons achetées, la 10e offerte. Créez votre carte en 30 secondes : ${url}`}
+      top={
+        <>
+          <p className="poster__eyebrow">Carte de fidélité · gratuite</p>
+          <h2>
+            9 boissons achetées,
+            <br />
+            <strong>la 10ᵉ offerte</strong>
+          </h2>
+          <div className="poster__stamps">
+            <LoyaltyStamps loyalty={{ stamps: 9, goal: 9, rewards: 1, stampsToday: 0, maxPerDay: 2 }} />
+          </div>
+        </>
+      }
+      cta="Scannez pour créer votre carte"
+      steps={['Scannez le QR code', 'Entrez votre numéro', 'Un tampon par boisson', 'La 10ᵉ est offerte']}
     />
   );
 }

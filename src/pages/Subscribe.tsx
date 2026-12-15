@@ -114,11 +114,11 @@ type Step = 'form' | 'code' | 'recover';
  * - sans code (par défaut) : carte créée directement ; un numéro déjà inscrit se récupère avec un code donné en caisse ;
  * - avec code (Twilio configuré) : code reçu sur WhatsApp ou par SMS.
  */
-export function SignupForm({ plan, free = false }: { plan?: Plan; free?: boolean }) {
+export function SignupForm({ plan, free = false, start = 'form' }: { plan?: Plan; free?: boolean; start?: 'form' | 'recover' }) {
   const navigate = useNavigate();
   const [verification, setVerification] = useState<boolean | null>(null);
   const [maxPerDay, setMaxPerDay] = useState(0);
-  const [step, setStep] = useState<Step>('form');
+  const [step, setStep] = useState<Step>(start);
   const [phone, setPhone] = useState('');
   const [firstName, setFirstName] = useState('');
   const [sent, setSent] = useState<OtpStart | null>(null);

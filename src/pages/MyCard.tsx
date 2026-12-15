@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
   ApiError,
@@ -18,6 +18,7 @@ import { IngredientThumb, JuiceTicket } from '../components/juice';
 import { LoyaltyStamps, loyaltyText } from '../components/loyalty';
 import { BRAND } from '../config';
 import { Header } from '../components/Layout';
+import { SignupForm } from './Subscribe';
 import { Whatsapp } from '../components/Icons';
 import { renderCardImage, shareCard } from '../cardImage';
 
@@ -70,7 +71,12 @@ export default function MyCard() {
       .catch(() => setQr(''));
   }, [card?.qrToken]);
 
-  if (loggedOut) return <Navigate to="/abonnement" replace />;
+  // Code de récupération saisi ici : la carte s'ouvre sur cette même page (?bienvenue=1)
+  useEffect(() => {
+    if (loggedOut && customerToken.get()) setLoggedOut(false);
+  }, [params, loggedOut]);
+
+  if (loggedOut) return <OpenCard />;
 
   async function rotate() {
     if (!confirm('Générer un nouveau QR code ? L’ancien (capture d’écran ou image envoyée sur WhatsApp comprise) ne fonctionnera plus.')) return;
@@ -174,6 +180,39 @@ export default function MyCard() {
             </div>
           </>
         )}
+      </section>
+    </>
+  );
+}
+
+/**
+ * Client pas (ou plus) reconnu sur ce téléphone : il ouvre sa carte avec le code de récupération donné en caisse,
+ * ou crée sa carte s'il n'en a pas encore.
+ */
+function OpenCard() {
+  return (
+    <>
+      <section className="app-top on-dark">
+        <Header small />
+      </section>
+      <section className="section container open-card">
+        <div className="open-card__text">
+          <p className="eyebrow">Ma carte Kidima</p>
+          <h1>Ouvrir ma carte</h1>
+          <p>
+            Votre carte n’est pas encore ouverte sur ce téléphone (nouveau téléphone, carte créée en caisse, historique effacé…).
+          </p>
+          <ol className="loyalty-steps">
+            <li><span>1</span><div><h3>Demandez votre code au barista</h3><p>En caisse, il vous donne un code à 6 chiffres, valable 10 minutes.</p></div></li>
+            <li><span>2</span><div><h3>Saisissez-le ici</h3><p>Avec votre numéro de téléphone : votre carte s’ouvre, avec vos tampons.</p></div></li>
+          </ol>
+          <p className="open-card__new">
+            Pas encore de carte ? <Link to="/fidelite">Créez votre carte de fidélité gratuite</Link>
+          </p>
+        </div>
+        <div className="sub-form-wrap">
+          <SignupForm free start="recover" />
+        </div>
       </section>
     </>
   );

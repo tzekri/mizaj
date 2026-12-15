@@ -51,6 +51,7 @@ export const GROUPS: Group[] = [
     note: 'Affiches A4 avec QR code, à poser en caisse ou sur les tables.',
     links: [
       { path: '/affiche', title: 'Affiche Abonnement', text: 'QR code vers l’abonnement, avec les formules et les prix.', file: 'affiche-abonnement' },
+      { path: '/affiche/fidelite', title: 'Affiche Fidélité', text: 'QR code vers la carte de fidélité : la 10ᵉ boisson offerte.', file: 'affiche-fidelite' },
       { path: '/affiche/defi', title: 'Affiche Défi 10 secondes', text: 'QR code vers le jeu, avec le cadeau à gagner.', file: 'affiche-defi' },
       { path: '/qr', title: 'Planche QR clients', text: 'Les QR codes clients sur une page A4, à découper.', file: 'planche-qr' },
     ],
