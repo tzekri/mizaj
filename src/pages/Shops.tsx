@@ -24,7 +24,7 @@ export default function Shops() {
             <div>
               <p className="eyebrow">Kidima Coffee House</p>
               <h2>{s.name}</h2>
-              <p><Pin /> {s.address}<br />{s.city}</p>
+              <p><Pin /> {s.address}<br /><span className="addr-ar" lang="ar" dir="rtl">{s.addressAr}</span><br />{s.city}</p>
               <p><Clock /> Tous les jours, {s.hours}</p>
               <a
                 className="btn btn--accent"

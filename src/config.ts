@@ -42,8 +42,8 @@ export const PHOTOS = {
 };
 
 export const SHOPS = [
-  // Adresse exacte et horaires à compléter (horaires provisoires)
-  { name: 'Farah Salam', address: 'Farah Salam', city: 'Casablanca', hours: '7h00 – 23h00', photo: '/shops/farah-salam.jpg' },
+  // Horaires provisoires ; addressAr : l'adresse en arabe, affichée sous l'adresse en français
+  { name: 'Farah Salam', address: 'Abraj Al Azhar', addressAr: 'أبراج الأزهر', city: 'Casablanca', hours: '7h00 – 23h00', photo: '/shops/farah-salam.jpg' },
 ];
 
 // Le menu (catégories, produits, prix) est géré dans l'administration : voir src/menu.ts et /api/public/menu.

@@ -255,7 +255,7 @@ function ShopsStrip() {
                 </div>
                 <div className="shop__body">
                   <h3>{s.name}</h3>
-                  <p><Pin size={15} /> {s.address}, {s.city}</p>
+                  <p><Pin size={15} /> {s.address}, {s.city} · <span className="addr-ar" lang="ar" dir="rtl">{s.addressAr}</span></p>
                   <p><Clock size={15} /> {s.hours}</p>
                   <Link to={playLink(s.name)} className="btn btn--copper btn--sm shop__defi">🎯 Jouer au Défi 10 secondes</Link>
                   <p className="shop__defi-note">Sur l’écran du coffee shop {s.name}, avec votre téléphone comme manette.</p>

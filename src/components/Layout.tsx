@@ -91,6 +91,7 @@ export function Footer() {
               <li key={s.name}>
                 <strong>{s.name}</strong>
                 <span>{s.address}</span>
+                <span className="addr-ar" lang="ar" dir="rtl">{s.addressAr}</span>
                 <span>{s.city}</span>
               </li>
             ))}

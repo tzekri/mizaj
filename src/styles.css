@@ -1414,3 +1414,4 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .open-card__new { font-weight: 600; }
 .open-card__new a { color: var(--accent); }
 @media (max-width: 820px) { .open-card { grid-template-columns: 1fr; gap: 24px; } }
+.addr-ar { font-family: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; unicode-bidi: isolate; }
