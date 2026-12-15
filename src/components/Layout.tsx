@@ -22,6 +22,7 @@ const NAV = [
   { to: '/menu', label: 'Menu' },
   { to: '/abonnement', label: 'Abonnement' },
   { to: '/fidelite', label: 'Fidélité' },
+  { to: '/ma-carte', label: 'Ma carte' },
   { to: '/smoothie', label: 'Compose ton smoothie' },
   { to: '/defi', label: 'Défi 10 s' },
   { to: '/nos-cafes', label: SHOPS.length > 1 ? 'Nos coffee shops' : 'Notre coffee shop' },
