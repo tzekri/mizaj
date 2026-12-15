@@ -45,6 +45,7 @@ function Hero() {
             <Link to="/menu" className="btn btn--copper">Voir le menu</Link>
             <SecondCta from={from} />
             <Link to={playLink(SHOPS[0].name)} className="btn btn--ghost">🎯 Défi 10 secondes</Link>
+            <Link to="/ma-carte" className="btn btn--ghost">💳 Ma carte</Link>
           </div>
           <ul className="k-hero__facts">
             <li><strong>{SHOPS.length}</strong> coffee shop{SHOPS.length > 1 ? 's' : ''}</li>
