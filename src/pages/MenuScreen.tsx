@@ -5,7 +5,7 @@ import { EXTRAS, extrasLine, menuPhoto, priceText } from '../menu';
 import TvSubscription, { usePlans } from '../components/TvSubscription';
 
 /** Durée d'affichage d'une page du menu. */
-const SLIDE_MS = 12_000;
+const SLIDE_MS = 20_000;
 /** Le menu est relu toutes les minutes : un prix changé dans l'administration s'affiche sans toucher à la TV. */
 const REFRESH_MS = 60_000;
 /** Au-delà, une catégorie est coupée en plusieurs pages (lisible de loin). */

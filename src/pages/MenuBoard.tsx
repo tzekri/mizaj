@@ -16,8 +16,8 @@ const BOARDS = [
   { id: 'fresh', group: 'frais', slugs: ['cocktail', 'milkshake'], layout: 'sections' },
 ] as const;
 
-/** La TV passe d'un tableau au suivant toutes les 20 secondes. */
-const SWITCH_MS = 20_000;
+/** La TV passe d'un tableau au suivant toutes les 40 secondes (le temps de lire et de choisir). */
+const SWITCH_MS = 40_000;
 /** Le menu est relu toutes les minutes : un prix changé dans l'administration s'affiche tout seul. */
 const REFRESH_MS = 60_000;
 
@@ -25,8 +25,8 @@ const REFRESH_MS = 60_000;
 const chosen = () => new URLSearchParams(window.location.search).get('tableau');
 /** L'écran « Abonnement » ne passe plus dans le défilement ; ?abonnement=oui le remet après chaque tour. */
 const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') === 'oui';
-/** L'animation « Compose ton smoothie » passe avec les boissons fraîches (et sans ?tableau=), sauf avec ?smoothie=non. */
-const withSmoothie = () => new URLSearchParams(window.location.search).get('smoothie') !== 'non';
+/** L'animation « Compose ton smoothie » ne passe plus dans le défilement ; ?smoothie=oui la remet avec les boissons fraîches. */
+const withSmoothie = () => new URLSearchParams(window.location.search).get('smoothie') === 'oui';
 
 /** Tableau menu Kidima pour la TV du comptoir, à la façon d'un menu board : bleu foncé, or, prix en pastilles. */
 export default function MenuBoard() {
@@ -51,14 +51,14 @@ export default function MenuBoard() {
   const menuBoards = (wanted.length ? wanted : BOARDS).filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
   const sub = plans?.length ? [{ id: 'abonnement', group: 'abonnement', slugs: [], layout: 'abonnement' } as const] : [];
   const smoothie =
-    promoteJuice && juice?.ingredients.some((i) => i.available) && fixed !== 'chauds'
+    juice?.ingredients.some((i) => i.available) && fixed !== 'chauds'
       ? [{ id: 'smoothie', group: 'smoothie', slugs: [], layout: 'smoothie' } as const]
       : [];
   // ?tableau=abonnement ou smoothie : seulement cet écran (TV dédiée, ou pour le vérifier)
   const boards =
     fixed === 'abonnement' ? sub
     : fixed === 'smoothie' ? smoothie
-    : menuBoards.length ? [...menuBoards, ...smoothie, ...(promoteSub ? sub : [])]
+    : menuBoards.length ? [...menuBoards, ...(promoteJuice ? smoothie : []), ...(promoteSub ? sub : [])]
     : [];
   const board = boards.length ? boards[index % boards.length] : null;
 
