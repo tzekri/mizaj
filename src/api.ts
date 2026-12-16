@@ -389,6 +389,16 @@ export const api = {
 
   me: () => request<Card>('GET', '/api/me', undefined, customerToken.get()),
   rotateQr: () => request<Card>('POST', '/api/me/qr/rotate', undefined, customerToken.get()),
+  pushKey: () => request<{ publicKey: string }>('GET', '/api/public/push/key'),
+  pushSubscribe: (endpoint: string, p256dh: string, auth: string) =>
+    request<{ subscribed: boolean }>('POST', '/api/me/push', { endpoint, p256dh, auth }, customerToken.get()),
+  pushUnsubscribe: (endpoint: string) =>
+    request<{ subscribed: boolean }>('POST', '/api/me/push/remove', { endpoint }, customerToken.get()),
+  pushStatus: (endpoint: string) =>
+    request<{ subscribed: boolean }>('POST', '/api/me/push/status', { endpoint }, customerToken.get()),
+  pushAudience: () => request<{ customers: number; devices: number }>('GET', '/api/admin/push', undefined, staffSession.get()?.token),
+  pushBroadcast: (title: string, body: string, url: string) =>
+    request<{ devices: number }>('POST', '/api/admin/push/broadcast', { title, body, url }, staffSession.get()?.token),
   updateProfile: (p: { firstName?: string; planCode?: string }) => request<Card>('PATCH', '/api/me', p, customerToken.get()),
 
   staffLogin: (email: string, password: string) => request<StaffSession>('POST', '/api/auth/staff/login', { email, password }),

@@ -61,7 +61,7 @@ class CounterLoyaltyTest {
 		when(plans.proposed(any())).thenReturn(plan);
 		Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 		counter = new CounterService(customers, mock(SubscriptionRepository.class), mock(RedemptionRepository.class), staffUsers,
-				plans, events, mock(CardService.class), clock, ZoneId.of("Africa/Casablanca"));
+				plans, events, mock(CardService.class), mock(ma.mizaje.push.PushService.class), clock, ZoneId.of("Africa/Casablanca"));
 	}
 
 	@Test

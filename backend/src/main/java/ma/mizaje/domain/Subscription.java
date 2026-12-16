@@ -53,6 +53,12 @@ public class Subscription {
 	@Column(length = 60)
 	private String shop;
 
+	/** Rappel « abonnement bientôt terminé » envoyé (notification), une seule fois. */
+	private Instant expiryReminderAt;
+
+	public Instant getExpiryReminderAt() { return expiryReminderAt; }
+	public void setExpiryReminderAt(Instant at) { this.expiryReminderAt = at; }
+
 	/** Protège le décompte quand deux baristas scannent la même carte en même temps. */
 	@Version
 	private long version;

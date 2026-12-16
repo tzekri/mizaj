@@ -1,5 +1,6 @@
 import { StrictMode, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { registerServiceWorker } from './push';
 import { BrowserRouter, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 import type { ReactNode } from 'react';
 import { Floating, Footer } from './components/Layout';
@@ -38,6 +39,8 @@ function ScrollTop() {
   }, [pathname]);
   return null;
 }
+
+registerServiceWorker();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

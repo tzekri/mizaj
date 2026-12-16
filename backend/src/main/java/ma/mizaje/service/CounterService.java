@@ -14,6 +14,7 @@ import ma.mizaje.domain.StaffUser;
 import ma.mizaje.domain.Subscription;
 import ma.mizaje.domain.SubscriptionStatus;
 import ma.mizaje.repo.CustomerRepository;
+import ma.mizaje.push.PushService;
 import ma.mizaje.repo.LoyaltyEventRepository;
 import ma.mizaje.repo.RedemptionRepository;
 import ma.mizaje.repo.StaffUserRepository;
@@ -44,13 +45,15 @@ public class CounterService {
 	private final StaffUserRepository staffUsers;
 	private final PlanService plans;
 	private final LoyaltyEventRepository loyaltyEvents;
+	private final PushService push;
 	private final CardService cards;
 	private final Clock clock;
 	private final ZoneId zone;
 
 	public CounterService(CustomerRepository customers, SubscriptionRepository subscriptions,
 			RedemptionRepository redemptions, StaffUserRepository staffUsers, PlanService plans,
-			LoyaltyEventRepository loyaltyEvents, CardService cards, Clock clock, ZoneId appZone) {
+			LoyaltyEventRepository loyaltyEvents, CardService cards, PushService push, Clock clock, ZoneId appZone) {
+		this.push = push;
 		this.customers = customers;
 		this.subscriptions = subscriptions;
 		this.redemptions = redemptions;
@@ -119,6 +122,13 @@ public class CounterService {
 		int total = customer.getLoyaltyStamps() + count;
 		customer.setLoyaltyStamps(total % Loyalty.STAMPS_FOR_REWARD);
 		customer.setLoyaltyRewards(customer.getLoyaltyRewards() + total / Loyalty.STAMPS_FOR_REWARD);
+		if (total >= Loyalty.STAMPS_FOR_REWARD) {
+			push.notify(customer, new PushService.Message("🎁 Votre boisson offerte vous attend !",
+					"Votre carte Kidima est complète : montrez votre QR code en caisse pour la recevoir.", "/ma-carte"));
+		} else if (Loyalty.STAMPS_FOR_REWARD - total == 2) {
+			push.notify(customer, new PushService.Message("☕ Plus que 2 boissons",
+					"Encore 2 boissons achetées chez Kidima et la suivante est offerte.", "/ma-carte"));
+		}
 		return view(customer);
 	}
 

@@ -2,7 +2,7 @@ import type { Loyalty } from '../api';
 import { menuPhoto, useMenu } from '../menu';
 
 /**
- * Carte de fidélité en tampons : une tasse par boisson achetée, puis la case « offerte ».
+ * Carte de fidélité en tampons : un tampon au logo Kidima par boisson achetée, puis la case « offerte ».
  * La case offerte s'allume quand une boisson gratuite attend d'être servie.
  */
 export function LoyaltyStamps({ loyalty, compact = false }: { loyalty: Loyalty; compact?: boolean }) {
@@ -10,7 +10,7 @@ export function LoyaltyStamps({ loyalty, compact = false }: { loyalty: Loyalty; 
     <ol className={`stamps ${compact ? 'stamps--compact' : ''}`} aria-label={`${loyalty.stamps} tampons sur ${loyalty.goal}`}>
       {Array.from({ length: loyalty.goal }, (_, k) => (
         <li key={k} className={k < loyalty.stamps ? 'on' : ''} aria-hidden>
-          {k < loyalty.stamps ? '☕' : k + 1}
+          {k < loyalty.stamps ? <img src="/brand/logo-mark.png" alt="" /> : k + 1}
         </li>
       ))}
       <li className={`stamps__gift ${loyalty.rewards > 0 ? 'on' : ''}`} aria-hidden>

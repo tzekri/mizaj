@@ -19,6 +19,7 @@ import { LoyaltyStamps, RewardChoices, loyaltyText } from '../components/loyalty
 import { BRAND } from '../config';
 import { Header } from '../components/Layout';
 import { SignupForm } from './Subscribe';
+import PushToggle from '../components/PushToggle';
 import { Whatsapp } from '../components/Icons';
 import { renderCardImage, shareCard } from '../cardImage';
 
@@ -155,6 +156,7 @@ export default function MyCard() {
                 </p>
                 <RewardChoices />
               </div>
+              <PushToggle />
               <StatusHelp card={card} onPlanChange={setCard} />
               {error && <p className="form-error">{error}</p>}
               <HomeScreenTip />

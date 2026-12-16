@@ -778,6 +778,7 @@ function Admin({ onAuthError }: { onAuthError: () => void }) {
       </p>
 
       <PlansEditor />
+      <PushAdmin />
 
       <JuiceAdmin />
 
@@ -849,6 +850,74 @@ const EMPTY_PLAN: PlanInput = {
   unitPlural: 'espressos',
   active: true,
 };
+
+/** Notifications : nombre de clients abonnés et envoi d'un message à tous. */
+function PushAdmin() {
+  const [audience, setAudience] = useState<{ customers: number; devices: number } | null>(null);
+  const [form, setForm] = useState({ title: '', body: '', url: '/menu' });
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.pushAudience().then(setAudience).catch((e) => setError((e as ApiError).message));
+  }, []);
+
+  async function send(e: FormEvent) {
+    e.preventDefault();
+    if (!audience) return;
+    if (!confirm(`Envoyer « ${form.title} » à ${audience.customers} client${audience.customers > 1 ? 's' : ''} ?`)) return;
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    try {
+      const r = await api.pushBroadcast(form.title, form.body, form.url);
+      setDone(`Notification envoyée à ${r.devices} téléphone${r.devices > 1 ? 's' : ''} ✓`);
+      setForm({ ...form, title: '', body: '' });
+    } catch (err) {
+      setError((err as ApiError).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <>
+      <h2>Notifications</h2>
+      <p className="push-admin__count">
+        {audience
+          ? `${audience.customers} client${audience.customers > 1 ? 's' : ''} reçoi${audience.customers > 1 ? 'vent' : 't'} les notifications (${audience.devices} téléphone${audience.devices > 1 ? 's' : ''}).`
+          : '…'}{' '}
+        Envoi automatique : boisson offerte prête, plus que 2 tampons, abonnement qui se termine dans 3 jours.
+      </p>
+      <form className="form push-admin" onSubmit={send}>
+        <label>
+          Titre
+          <input value={form.title} required maxLength={60} placeholder="☕ Nouveau : le latte pistache" onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        </label>
+        <label>
+          Message
+          <textarea value={form.body} required maxLength={180} rows={2} placeholder="À découvrir cette semaine à l’Oulfa." onChange={(e) => setForm({ ...form, body: e.target.value })} />
+        </label>
+        <label>
+          Page ouverte au toucher
+          <select value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })}>
+            <option value="/menu">Menu</option>
+            <option value="/ma-carte">Ma carte</option>
+            <option value="/fidelite">Carte de fidélité</option>
+            <option value="/abonnement">Abonnement</option>
+            <option value="/smoothie">Compose ton smoothie</option>
+            <option value="/defi">Défi 10 secondes</option>
+            <option value="/">Accueil</option>
+          </select>
+        </label>
+        <button className="btn btn--accent" disabled={busy || !audience?.devices}>🔔 Envoyer à tous les clients</button>
+        {done && <p className="push-admin__done">{done}</p>}
+        {error && <p className="form-error">{error}</p>}
+      </form>
+    </>
+  );
+}
 
 /** Boissons au maximum par jour et par abonné, pour toutes les formules (0 = sans limite). */
 function DailyLimit() {

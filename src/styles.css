@@ -1425,3 +1425,19 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .reward-choices--compact .reward-choices__title { font-size: 0.85rem; margin-bottom: 4px; }
 .reward-choices--compact ul { display: flex; flex-wrap: wrap; gap: 6px; }
 .reward-choices--compact li { padding: 3px 10px; border-radius: 99px; background: rgba(0, 0, 0, 0.06); font-size: 0.8rem; }
+/* Notifications : bloc « Ma carte » et envoi depuis l'administration */
+.push-box { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0; padding: 14px 16px; border-radius: 14px; background: #fff7e8; border: 1px solid #f0dcb4; text-align: left; }
+.push-box--on { background: #eef7ef; border-color: #cfe6d2; }
+.push-box__icon { font-size: 1.5rem; line-height: 1; }
+.push-box b { display: block; margin-bottom: 2px; }
+.push-box p { margin: 0 0 10px; font-size: 0.88rem; color: var(--muted); }
+.push-admin { max-width: 560px; display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.push-admin label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.88rem; }
+.push-admin input, .push-admin textarea, .push-admin select { font: inherit; font-weight: 400; padding: 10px 14px; border: 1.5px solid #e0d6cb; border-radius: 10px; }
+.push-admin button { align-self: flex-start; }
+.push-admin__count { color: var(--muted); }
+.push-admin__done { color: #2e7d32; font-weight: 700; margin: 0; }
+/* Tampon de fidélité : le logo Kidima, légèrement incliné comme un vrai coup de tampon */
+.stamps li.on { padding: 3px; overflow: hidden; }
+.stamps li.on img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; transform: rotate(-12deg); }
+.stamps li.on:nth-child(even) img { transform: rotate(9deg); }
