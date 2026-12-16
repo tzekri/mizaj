@@ -37,6 +37,12 @@ public class WeeklyAdController {
 		return ads.current().map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
 	}
 
+	/** Toutes les pubs du jour (liste vide si aucune) : la page /promo les fait défiler. */
+	@GetMapping("/api/public/weekly-ads")
+	List<WeeklyAdPublic> currentAll() {
+		return ads.currentAll();
+	}
+
 	/** Affiche ; l'adresse change avec l'image (?v=…), elle peut donc rester en cache longtemps. */
 	@GetMapping("/api/public/weekly-ad/{id}/image")
 	ResponseEntity<byte[]> image(@PathVariable long id) {

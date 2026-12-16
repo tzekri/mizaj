@@ -41,7 +41,20 @@ public class WeeklyAdService {
 		return ads.findAllByOrderByStartsOnDescIdDesc().stream()
 				.filter(a -> "CURRENT".equals(status(a, today)))
 				.findFirst()
-				.map(a -> new WeeklyAdPublic(a.getId(), a.getTitle(), a.getDescription(), imageUrl(a), a.getEndsOn()));
+				.map(WeeklyAdService::toPublic);
+	}
+
+	/** Toutes les pubs affichées aujourd'hui, dans l'ordre de leur début : la page /promo les fait défiler. */
+	@Transactional(readOnly = true)
+	public List<WeeklyAdPublic> currentAll() {
+		LocalDate today = today();
+		List<WeeklyAd> all = new java.util.ArrayList<>(ads.findAllByOrderByStartsOnDescIdDesc());
+		java.util.Collections.reverse(all);
+		return all.stream().filter(a -> "CURRENT".equals(status(a, today))).map(WeeklyAdService::toPublic).toList();
+	}
+
+	private static WeeklyAdPublic toPublic(WeeklyAd a) {
+		return new WeeklyAdPublic(a.getId(), a.getTitle(), a.getDescription(), imageUrl(a), a.getEndsOn());
 	}
 
 	@Transactional(readOnly = true)
@@ -56,17 +69,11 @@ public class WeeklyAdService {
 	@Transactional(readOnly = true)
 	public List<WeeklyAdView> list() {
 		LocalDate today = today();
-		// Une seule pub « affichée » : la première en cours dans l'ordre (la plus récente)
-		boolean[] shown = {false};
-		return ads.findAllByOrderByStartsOnDescIdDesc().stream().map(a -> {
-			String status = status(a, today);
-			if ("CURRENT".equals(status)) {
-				status = shown[0] ? "OVERLAP" : "CURRENT";
-				shown[0] = true;
-			}
-			return new WeeklyAdView(a.getId(), a.getTitle(), a.getDescription(), a.getStartsOn(), a.getEndsOn(), a.isActive(), status,
-					imageUrl(a));
-		}).toList();
+		// Toutes les pubs en cours sont affichées : elles défilent l'une après l'autre sur /promo
+		return ads.findAllByOrderByStartsOnDescIdDesc().stream()
+				.map(a -> new WeeklyAdView(a.getId(), a.getTitle(), a.getDescription(), a.getStartsOn(), a.getEndsOn(), a.isActive(),
+						status(a, today), imageUrl(a)))
+				.toList();
 	}
 
 	@Transactional

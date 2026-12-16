@@ -3,8 +3,7 @@ import { ApiError, api, type WeeklyAd, type WeeklyAdInput } from '../api';
 import { shrink } from '../images';
 
 const STATUS: Record<WeeklyAd['status'], { label: string; css: string }> = {
-  CURRENT: { label: 'Affichée cette semaine', css: 'badge--active' },
-  OVERLAP: { label: 'En cours, mais une plus récente passe avant', css: 'badge--none' },
+  CURRENT: { label: 'Affichée en ce moment', css: 'badge--active' },
   SCHEDULED: { label: 'Programmée', css: 'badge--none' },
   ENDED: { label: 'Terminée', css: 'badge--expired' },
   PAUSED: { label: 'En pause', css: 'badge--expired' },
@@ -67,6 +66,7 @@ export default function WeeklyAdsAdmin() {
         Une affiche par semaine pour mettre un produit en avant. Elle s’affiche en plein écran sur{' '}
         <a href="/promo" target="_blank" rel="noreferrer">la page /promo</a> (TV du coffee shop, lien à partager sur WhatsApp ou Instagram).
         Programmez les semaines à l’avance : la page passe toute seule à la suivante.
+        Plusieurs pubs sur les mêmes dates ? Elles défilent l’une après l’autre (10 secondes chacune).
       </p>
       {error && !editing && <p className="form-error">{error}</p>}
       {saved && <p className="notice notice--ok">{saved}</p>}

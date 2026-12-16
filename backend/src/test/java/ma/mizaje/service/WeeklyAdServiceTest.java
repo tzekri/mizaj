@@ -54,6 +54,16 @@ class WeeklyAdServiceTest {
 	}
 
 	@Test
+	void overlappingAdsAreAllShownOldestFirst() {
+		WeeklyAdService s = service(List.of(
+				ad("Cookie", TODAY, TODAY.plusDays(6), true, true),
+				ad("Affogato", TODAY.minusDays(2), TODAY.plusDays(4), true, true),
+				ad("En pause", TODAY, TODAY, false, true)));
+		assertEquals(List.of("Affogato", "Cookie"), s.currentAll().stream().map(a -> a.title()).toList());
+		assertEquals(List.of("CURRENT", "CURRENT", "PAUSED"), s.list().stream().map(v -> v.status()).toList());
+	}
+
+	@Test
 	void pausedOrImagelessAdsAreNotShown() {
 		WeeklyAdService s = service(List.of(
 				ad("En pause", TODAY, TODAY, false, true),

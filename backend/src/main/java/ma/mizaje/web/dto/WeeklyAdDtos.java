@@ -15,7 +15,7 @@ public final class WeeklyAdDtos {
 	public record WeeklyAdPublic(long id, String title, String description, String image, LocalDate endsOn) {
 	}
 
-	/** Pub vue par l'administrateur ; status : CURRENT (affichée), SCHEDULED (à venir), ENDED, PAUSED, NO_IMAGE. */
+	/** Pub vue par l'administrateur ; status : CURRENT (affichée, défile avec les autres pubs en cours), SCHEDULED (à venir), ENDED, PAUSED, NO_IMAGE. */
 	public record WeeklyAdView(long id, String title, String description, LocalDate startsOn, LocalDate endsOn, boolean active,
 			String status, String image) {
 	}

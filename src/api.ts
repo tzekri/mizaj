@@ -164,7 +164,7 @@ export type PartnerInput = {
 // --- Pub de la semaine (page /promo) ---
 
 export type WeeklyAdPublic = { id: number; title: string; description?: string; image: string; endsOn: string };
-/** status : CURRENT (affichée), OVERLAP (en cours mais une plus récente passe avant), SCHEDULED, ENDED, PAUSED, NO_IMAGE. */
+/** status : CURRENT (affichée, défile avec les autres pubs en cours), SCHEDULED, ENDED, PAUSED, NO_IMAGE. */
 export type WeeklyAd = {
   id: number;
   title: string;
@@ -172,7 +172,7 @@ export type WeeklyAd = {
   startsOn: string;
   endsOn: string;
   active: boolean;
-  status: 'CURRENT' | 'OVERLAP' | 'SCHEDULED' | 'ENDED' | 'PAUSED' | 'NO_IMAGE';
+  status: 'CURRENT' | 'SCHEDULED' | 'ENDED' | 'PAUSED' | 'NO_IMAGE';
   image?: string;
 };
 /** image : absente pour garder l'affiche actuelle, sinon « data URL ». */
@@ -512,6 +512,7 @@ export const api = {
   chronoSettings: () => request<ChronoSettings>('GET', '/api/admin/chrono', undefined, staffSession.get()?.token),
   saveChronoSettings: (s: ChronoSettings) => request<ChronoSettings>('PUT', '/api/admin/chrono', s, staffSession.get()?.token),
   weeklyAd: () => request<WeeklyAdPublic | null>('GET', '/api/public/weekly-ad'),
+  weeklyAdsNow: () => request<WeeklyAdPublic[]>('GET', '/api/public/weekly-ads'),
   weeklyAds: () => request<WeeklyAd[]>('GET', '/api/admin/weekly-ads', undefined, staffSession.get()?.token),
   createWeeklyAd: (a: WeeklyAdInput) => request<WeeklyAd>('POST', '/api/admin/weekly-ads', a, staffSession.get()?.token),
   updateWeeklyAd: (id: number, a: WeeklyAdInput) => request<WeeklyAd>('PUT', `/api/admin/weekly-ads/${id}`, a, staffSession.get()?.token),
