@@ -1,4 +1,4 @@
-/** Identifiant fixe de l'écran géant du Défi d'un coffee shop (QR code stable), ex. « FARAHSALAMTV ». */
+/** Identifiant fixe de l'écran géant du Défi d'un coffee shop (QR code stable), ex. « OULFATV ». */
 export const screenIdOf = (shop: string) => `${shop.normalize('NFD').replace(/[^A-Za-z0-9]/g, '').toUpperCase()}TV`.slice(0, 16);
 
 /** Lien de l'écran géant d'un coffee shop : identifiant fixe et boutique (pubs et comptage). */

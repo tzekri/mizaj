@@ -182,7 +182,7 @@ function PartnerForm({ editing, setEditing, error, setError, onSaved }: {
       <h3 className="form__full">{id ? `Modifier « ${f.name} »` : 'Nouveau partenaire'}</h3>
       <label>
         Nom du partenaire
-        <input value={f.name} required maxLength={60} placeholder="Sushi Farah Salam" onChange={(e) => set({ name: e.target.value })} />
+        <input value={f.name} required maxLength={60} placeholder="Sushi Oulfa" onChange={(e) => set({ name: e.target.value })} />
       </label>
       <label>
         Offre (affichée en grand)
@@ -190,7 +190,7 @@ function PartnerForm({ editing, setEditing, error, setError, onSaved }: {
       </label>
       <label className="form__full">
         Ligne en plus (adresse, conditions… facultatif)
-        <input value={f.details ?? ''} maxLength={200} placeholder="À 2 minutes, Farah Salam · ouvert jusqu’à minuit" onChange={(e) => set({ details: e.target.value })} />
+        <input value={f.details ?? ''} maxLength={200} placeholder="À 2 minutes, Oulfa · ouvert jusqu’à minuit" onChange={(e) => set({ details: e.target.value })} />
       </label>
       <fieldset className="form__full partner-form__shops">
         <legend>Coffee shops (aucune case cochée : tous)</legend>

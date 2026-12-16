@@ -38,7 +38,7 @@ function Hero() {
             <em>à la marocaine.</em>
           </h1>
           <p className="k-hero__lead">
-            Espresso, lattes, chocolats et smoothies mixés minute, servis dans notre coffee shop de Farah Salam. Votre carte d’abonné
+            Espresso, lattes, chocolats et smoothies mixés minute, servis dans notre coffee shop de l’Oulfa. Votre carte d’abonné
             tient dans votre téléphone.
           </p>
           <div className="k-hero__ctas">

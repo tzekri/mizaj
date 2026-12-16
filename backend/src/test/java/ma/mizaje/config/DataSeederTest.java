@@ -32,7 +32,7 @@ class DataSeederTest {
 		when(plans.findByCode("espresso")).thenReturn(Optional.of(espresso));
 		when(plans.findByCode("lait-douceur")).thenReturn(Optional.of(lait));
 		new DataSeeder(mock(StaffUserRepository.class), plans, mock(JuiceIngredientRepository.class), mock(PasswordEncoder.class), mock(AppSettingRepository.class),
-				"admin@kidima.ma", "x", false).updateFormerPlanPrices();
+				"admin@kidima.ma", "x", false, mock(org.springframework.jdbc.core.JdbcTemplate.class)).updateFormerPlanPrices();
 		assertEquals(50, decouverte.getPrice());
 		assertEquals(125, espresso.getPrice());
 		assertEquals(210, lait.getPrice());
@@ -54,7 +54,7 @@ class DataSeederTest {
 		});
 		when(ingredients.findAll()).thenReturn(List.of(orange, carotte, fraise));
 		new DataSeeder(mock(StaffUserRepository.class), mock(PlanRepository.class), ingredients, mock(PasswordEncoder.class),
-				mock(AppSettingRepository.class), "admin@kidima.ma", "x", false).switchToSmoothieBases();
+				mock(AppSettingRepository.class), "admin@kidima.ma", "x", false, mock(org.springframework.jdbc.core.JdbcTemplate.class)).switchToSmoothieBases();
 		assertEquals(List.of("Yaourt nature", "Lait d'amande"), created.stream().map(JuiceIngredient::getName).toList());
 		assertEquals("Jus d'orange", orange.getName());
 		assertTrue(orange.isAvailable());
@@ -75,7 +75,7 @@ class DataSeederTest {
 			return i.getArgument(0);
 		});
 		new DataSeeder(mock(StaffUserRepository.class), mock(PlanRepository.class), ingredients, mock(PasswordEncoder.class),
-				mock(AppSettingRepository.class), "admin@kidima.ma", "x", false).addSmoothieIngredients();
+				mock(AppSettingRepository.class), "admin@kidima.ma", "x", false, mock(org.springframework.jdbc.core.JdbcTemplate.class)).addSmoothieIngredients();
 		assertEquals(List.of("Dattes", "Cacao", "Beurre de cacahuète", "Flocons d'avoine"), created.stream().map(JuiceIngredient::getName).toList());
 		assertEquals(JuiceCategory.FRUIT, ananas.getCategory());
 		assertTrue(ananas.isAvailable());

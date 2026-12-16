@@ -9,7 +9,7 @@ export default function Shops() {
       <PageHero
         eyebrow="Venez nous voir"
         title={SHOPS.length > 1 ? 'Nos coffee shops' : 'Notre coffee shop'}
-        subtitle="À Farah Salam, Casablanca : savourez votre café sur place ou à emporter."
+        subtitle="À l’Oulfa, Casablanca : savourez votre café sur place ou à emporter."
         photo={img(PHOTOS.barDark, 1920)}
       />
       <section className="section container shop-list">

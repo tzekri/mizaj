@@ -15,6 +15,7 @@ import ma.mizaje.repo.StaffUserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -41,11 +42,13 @@ public class DataSeeder implements ApplicationRunner {
 	private final String adminEmail;
 	private final String adminPassword;
 	private final boolean seedDemo;
+	private final JdbcTemplate jdbc;
 
 	public DataSeeder(StaffUserRepository staffUsers, PlanRepository plans, JuiceIngredientRepository juiceIngredients,
 			PasswordEncoder passwordEncoder, AppSettingRepository settings,
 			@Value("${app.admin.email}") String adminEmail, @Value("${app.admin.password}") String adminPassword,
-			@Value("${app.seed-demo}") boolean seedDemo) {
+			@Value("${app.seed-demo}") boolean seedDemo, JdbcTemplate jdbc) {
+		this.jdbc = jdbc;
 		this.staffUsers = staffUsers;
 		this.plans = plans;
 		this.juiceIngredients = juiceIngredients;
@@ -76,6 +79,7 @@ public class DataSeeder implements ApplicationRunner {
 		switchToSmoothieBases();
 		addSmoothieIngredients();
 		renameLegacyStaffEmails();
+		renameShop("Farah Salam", "Oulfa");
 		if (adminEmail.isBlank() || adminPassword.length() < 8) {
 			log.warn("ADMIN_EMAIL / ADMIN_PASSWORD (8 caractères min.) non renseignés : aucun compte administrateur créé.");
 		} else if (!staffUsers.existsByEmailIgnoreCase(adminEmail)) {
@@ -83,9 +87,28 @@ public class DataSeeder implements ApplicationRunner {
 			log.info("Compte administrateur créé : {}", adminEmail);
 		}
 		if (seedDemo && !staffUsers.existsByEmailIgnoreCase(DEMO_BARISTA)) {
-			staffUsers.save(new StaffUser("Barista Démo", DEMO_BARISTA, passwordEncoder.encode("barista1234"), StaffRole.BARISTA, "Farah Salam"));
+			staffUsers.save(new StaffUser("Barista Démo", DEMO_BARISTA, passwordEncoder.encode("barista1234"), StaffRole.BARISTA, "Oulfa"));
 			log.info("Compte barista de démonstration créé : {} / barista1234", DEMO_BARISTA);
 		}
+	}
+
+	/**
+	 * Coffee shop renommé (« Farah Salam » → « Oulfa ») : comptes barista, historique et pubs partenaires suivent,
+	 * pour que les statistiques par coffee shop restent d'un seul tenant. Fait une seule fois.
+	 */
+	private void renameShop(String from, String to) {
+		String key = "shop-renamed:" + from + "->" + to;
+		if (settings.existsById(key)) {
+			return;
+		}
+		int n = 0;
+		for (String table : List.of("staff_users", "redemptions", "subscriptions", "loyalty_events", "chrono_prizes",
+				"juice_orders", "partner_displays")) {
+			n += jdbc.update("update " + table + " set shop = ? where shop = ?", to, from);
+		}
+		n += jdbc.update("update partners set shops = replace(shops, ?, ?) where shops like ?", from, to, "%" + from + "%");
+		settings.save(new AppSetting(key, "done"));
+		log.info("Coffee shop « {} » renommé en « {} » ({} lignes).", from, to, n);
 	}
 
 	/** Anciens noms de domaine des comptes (Mizaj, Mizaje, Marokoffy) : ils deviennent …@kidima.ma. */

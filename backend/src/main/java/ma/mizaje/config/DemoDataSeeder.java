@@ -45,7 +45,7 @@ public class DemoDataSeeder implements ApplicationRunner {
 	private static final String[] NAMES = {"Yasmine", "Karim", "Salma", "Youssef", "Nadia", "Omar", "Imane", "Hamza", "Sara",
 			"Mehdi", "Khadija", "Anas", "Hiba", "Reda", "Meryem", "Ayoub", "Lina", "Adam", "Ghita", "Ilyas", "Zineb", "Amine",
 			"Rim", "Othmane", "Douae", "Soufiane", "Kenza", "Walid", "Aya", "Bilal"};
-	private static final String[] SHOPS = {"Farah Salam"};
+	private static final String[] SHOPS = {"Oulfa"};
 	/** Fréquentation relative de chaque coffee shop (même ordre que SHOPS). */
 	private static final int[] SHOP_WEIGHTS = {1};
 	/** Poids des heures 7h…22h (pic du matin, de midi et de fin d'après-midi). */
