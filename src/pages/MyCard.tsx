@@ -151,7 +151,7 @@ export default function MyCard() {
                 <LoyaltyStamps loyalty={card.loyalty} />
                 <p className={card.loyalty.rewards > 0 ? 'loyalty-card__gift' : ''}>{loyaltyText(card.loyalty)}</p>
                 <p className="loyalty-card__how">
-                  À chaque boisson achetée, montrez votre QR code : le barista pose un tampon ({card.loyalty.maxPerDay} par jour au maximum).
+                  À chaque boisson achetée, montrez votre QR code : le barista pose un tampon{card.loyalty.maxPerDay > 0 ? ` (${card.loyalty.maxPerDay} par jour au maximum)` : ''}.
                   Après {card.loyalty.goal} boissons, la suivante est offerte.
                 </p>
                 <RewardChoices />

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { BRAND, FRANCHISE_ENABLED, SHOPS } from '../config';
-import { Instagram, Search, Tiktok, Whatsapp } from './Icons';
+import { Facebook, Instagram, Search, Tiktok, Whatsapp } from './Icons';
 
 /** Logo officiel, couleurs d'origine (fond crème) ; « full » : logo complet. */
 export function Logo({ small = false, full = false, hidden = false }: { small?: boolean; full?: boolean; hidden?: boolean }) {
@@ -46,6 +46,9 @@ export function Header({ small = false, hideLogo = false }: { small?: boolean; h
           <a href={BRAND.instagram} target="_blank" rel="noreferrer" className="round-icon" aria-label="Instagram">
             <Instagram size={13} />
           </a>
+          <a href={BRAND.facebook} target="_blank" rel="noreferrer" className="round-icon" aria-label="Facebook">
+            <Facebook size={13} />
+          </a>
           <a href={BRAND.tiktok} target="_blank" rel="noreferrer" className="round-icon" aria-label="TikTok">
             <Tiktok size={13} />
           </a>
@@ -82,6 +85,7 @@ export function Footer() {
           </p>
           <div className="footer__social">
             <a href={BRAND.instagram} target="_blank" rel="noreferrer" className="round-icon" aria-label="Instagram"><Instagram size={14} /></a>
+            <a href={BRAND.facebook} target="_blank" rel="noreferrer" className="round-icon" aria-label="Facebook"><Facebook size={14} /></a>
             <a href={BRAND.tiktok} target="_blank" rel="noreferrer" className="round-icon" aria-label="TikTok"><Tiktok size={14} /></a>
           </div>
         </div>
@@ -102,7 +106,7 @@ export function Footer() {
           <h4>Contact</h4>
           <ul className="footer__contact">
             <li><a href={`tel:${BRAND.phone.replace(/\s/g, '')}`}>{BRAND.phone}</a></li>
-            <li>{BRAND.email}</li>
+            <li><a href={`mailto:${BRAND.email}`}>{BRAND.email}</a></li>
           </ul>
           {FRANCHISE_ENABLED && <Link to="/franchise" className="btn btn--accent btn--sm">Devenir investisseur</Link>}
           <p className="footer__staff"><Link to="/barista">Espace barista</Link></p>

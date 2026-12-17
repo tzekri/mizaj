@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ApiError, api, fmtDate, type DashboardData, type DashboardKpis } from '../api';
+import { ApiError, api, fmtDate, type DashboardData, type DashboardKpis, type LoyalCustomer, type LoyaltyStats } from '../api';
 import { Bars, Columns, DataTable, Heatmap, Legend, Meter, SERIES, num, type ColumnDatum } from '../components/charts';
 
 const TZ = 'Africa/Casablanca';
@@ -114,6 +114,7 @@ export default function Dashboard({ onAuthError }: { onAuthError: () => void }) 
           </p>
           <KpiGrid k={data.kpis} p={data.previous} />
           <DashCharts data={data} />
+          <LoyaltySection from={range[0]} to={range[1]} shop={shop} onAuthError={onAuthError} />
         </div>
       )}
     </div>
@@ -354,5 +355,157 @@ function DashCharts({ data }: { data: DashboardData }) {
         )}
       </section>
     </div>
+  );
+}
+
+/** Carte de fidélité : cartes, passages, clients qui reviennent, meilleurs clients et clients à relancer. */
+function LoyaltySection({ from, to, shop, onAuthError }: { from: string; to: string; shop: string; onAuthError: () => void }) {
+  const [data, setData] = useState<LoyaltyStats | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState<Record<number, string>>({});
+
+  const load = useCallback(async () => {
+    try {
+      setError(null);
+      setData(await api.loyaltyStats(from, to, shop || undefined));
+    } catch (e) {
+      const err = e as ApiError;
+      if (err.status === 401) onAuthError();
+      setError(err.message);
+    }
+  }, [from, to, shop, onAuthError]);
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  async function remind(c: LoyalCustomer) {
+    if (!window.confirm(`Envoyer une notification de relance à ${c.firstName || c.phone} ?`)) return;
+    try {
+      const r = await api.loyaltyRemind(c.customerId);
+      setSent((s) => ({ ...s, [c.customerId]: r.devices > 0 ? 'Envoyée ✓' : 'Notifications non activées' }));
+    } catch (e) {
+      setSent((s) => ({ ...s, [c.customerId]: (e as ApiError).message }));
+    }
+  }
+
+  if (error) return <p className="notice notice--error">Fidélité : {error}</p>;
+  if (!data) return null;
+  const k = data.kpis;
+  const p = data.previous;
+  const weekly = data.daily.length > 62;
+  const buckets: { start: string; end: string; stamps: number; rewards: number }[] = [];
+  data.daily.forEach((d, i) => {
+    if (!weekly || i % 7 === 0) buckets.push({ start: d.date, end: d.date, stamps: 0, rewards: 0 });
+    const b = buckets[buckets.length - 1];
+    b.end = d.date;
+    b.stamps += d.stamps;
+    b.rewards += d.rewards;
+  });
+  const title = (b: { start: string; end: string }) => (b.start === b.end ? longDay(b.start) : `Semaine du ${shortDay(b.start)} au ${shortDay(b.end)}`);
+  const columns: ColumnDatum[] = buckets.map((b) => ({ label: shortDay(b.start), title: title(b), values: [b.stamps] }));
+  const card = (c: LoyalCustomer) => (c.rewards > 0 ? `🎁 ${c.rewards} offerte${c.rewards > 1 ? 's' : ''} + ${c.stamps}` : `${c.stamps} / ${data.goal}`);
+
+  return (
+    <>
+      <h2 className="dash-section">Carte de fidélité</h2>
+      <div className="dash-kpis">
+        <div className="kpi kpi--hero">
+          <span>Clients venus avec leur carte</span>
+          <strong>{num(k.customers)}</strong>
+          <Delta now={k.customers} before={p.customers} />
+          <small>{num(k.totalCards)} cartes au total · {num(k.activeCards)} utilisées ces 30 derniers jours</small>
+        </div>
+        <div className="kpi">
+          <span>Nouvelles cartes</span>
+          <strong>{num(k.newCards)}</strong>
+          <Delta now={k.newCards} before={p.newCards} />
+          <small>clients à leur premier tampon</small>
+        </div>
+        <div className="kpi">
+          <span>Tampons donnés</span>
+          <strong>{num(k.stamps)}</strong>
+          <Delta now={k.stamps} before={p.stamps} />
+          <small>boissons payées avec la carte</small>
+        </div>
+        <div className="kpi">
+          <span>Boissons offertes servies</span>
+          <strong>{num(k.rewards)}</strong>
+          <Delta now={k.rewards} before={p.rewards} />
+          <small>cartes complétées et utilisées</small>
+        </div>
+        <div className="kpi">
+          <span>Clients qui reviennent</span>
+          <strong>{k.returnRate == null ? '—' : `${num(k.returnRate)} %`}</strong>
+          <small>{num(k.returning)} venus au moins 2 jours différents sur la période</small>
+        </div>
+      </div>
+
+      <div className="dash-grid">
+        <section className="dash-card dash-card--wide">
+          <header>
+            <h3>Tampons donnés {weekly ? 'par semaine' : 'par jour'}</h3>
+            <p>{num(k.stamps)} tampons · {num(k.rewards)} boissons offertes sur la période</p>
+          </header>
+          <Columns data={columns} series={['Tampons']} height={200} unit="tampon(s)" />
+          <DataTable head={[weekly ? 'Semaine' : 'Jour', 'Tampons', 'Boissons offertes']} rows={buckets.map((b) => [title(b), b.stamps, b.rewards])} />
+        </section>
+
+        <section className="dash-card">
+          <header>
+            <h3>À relancer</h3>
+            <p>Au moins 5 tampons (ou une boisson offerte en attente), pas revenus depuis {data.remindAfterDays} jours</p>
+          </header>
+          {data.toRemind.length === 0 ? <p className="empty">Personne à relancer pour le moment.</p> : (
+            <div className="table-wrap dash-table">
+              <table className="table">
+                <thead><tr><th>Client</th><th>Téléphone</th><th>Carte</th><th>Dernière visite</th><th>Relance</th></tr></thead>
+                <tbody>
+                  {data.toRemind.map((c) => (
+                    <tr key={c.customerId}>
+                      <td>{c.firstName || '—'}</td>
+                      <td>{c.phone}</td>
+                      <td>{card(c)}</td>
+                      <td>{fmtDate(c.lastVisit)}</td>
+                      <td>
+                        {sent[c.customerId] ? <small>{sent[c.customerId]}</small>
+                          : c.push ? <button className="btn btn--outline btn--sm" onClick={() => remind(c)}>🔔 Relancer</button>
+                          : <small className="muted">Pas de notifications : appelez ou écrivez-lui</small>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="dash-card">
+          <header>
+            <h3>Meilleurs clients fidélité</h3>
+            <p>Top 10 des tampons depuis le début</p>
+          </header>
+          {data.top.length === 0 ? <p className="empty">Aucun tampon pour le moment.</p> : (
+            <div className="table-wrap dash-table">
+              <table className="table">
+                <thead><tr><th>#</th><th>Client</th><th>Téléphone</th><th className="num">Tampons</th><th className="num">Visites</th><th>Carte</th><th>Dernière visite</th></tr></thead>
+                <tbody>
+                  {data.top.map((c, i) => (
+                    <tr key={c.customerId}>
+                      <td>{i + 1}</td>
+                      <td>{c.firstName || '—'}</td>
+                      <td>{c.phone}</td>
+                      <td className="num">{num(c.totalStamps)}</td>
+                      <td className="num">{num(c.visits)}</td>
+                      <td>{card(c)}</td>
+                      <td>{fmtDate(c.lastVisit)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      </div>
+    </>
   );
 }

@@ -11,6 +11,7 @@ import ma.mizaje.service.ExportService;
 import ma.mizaje.service.PlanService;
 import ma.mizaje.web.dto.DashboardDtos.Dashboard;
 import ma.mizaje.web.dto.Dtos.CreateStaffRequest;
+import ma.mizaje.web.dto.Dtos.LoyaltyRules;
 import ma.mizaje.web.dto.Dtos.SubscriptionRules;
 import ma.mizaje.web.dto.Dtos.PlanRequest;
 import ma.mizaje.web.dto.Dtos.PlanView;
@@ -98,6 +99,16 @@ public class AdminController {
 	@PutMapping("/subscription-rules")
 	SubscriptionRules saveSubscriptionRules(@Valid @RequestBody SubscriptionRules req) {
 		return new SubscriptionRules(plans.setMaxPerDay(req.maxPerDay()));
+	}
+
+	@GetMapping("/loyalty-rules")
+	LoyaltyRules loyaltyRules() {
+		return new LoyaltyRules(plans.maxStampsPerDay());
+	}
+
+	@PutMapping("/loyalty-rules")
+	LoyaltyRules saveLoyaltyRules(@Valid @RequestBody LoyaltyRules req) {
+		return new LoyaltyRules(plans.setMaxStampsPerDay(req.maxStampsPerDay()));
 	}
 
 	@GetMapping("/stats")

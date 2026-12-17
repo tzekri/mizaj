@@ -113,6 +113,41 @@ export type DashboardKpis = {
   redemptionsPerDay: number;
 };
 
+/** Tableau de bord fidélité : voir LoyaltyDtos côté serveur. */
+export type LoyaltyKpis = {
+  stamps: number;
+  rewards: number;
+  newCards: number;
+  customers: number;
+  returning: number;
+  returnRate: number | null;
+  totalCards: number;
+  activeCards: number;
+};
+export type LoyalCustomer = {
+  customerId: number;
+  firstName?: string;
+  phone: string;
+  totalStamps: number;
+  visits: number;
+  stamps: number;
+  rewards: number;
+  lastVisit: string;
+  push: boolean;
+};
+export type LoyaltyStats = {
+  from: string;
+  to: string;
+  shop?: string;
+  goal: number;
+  remindAfterDays: number;
+  kpis: LoyaltyKpis;
+  previous: LoyaltyKpis;
+  daily: { date: string; stamps: number; rewards: number }[];
+  top: LoyalCustomer[];
+  toRemind: LoyalCustomer[];
+};
+
 export type DashboardData = {
   from: string;
   to: string;
@@ -423,6 +458,10 @@ export const api = {
   loyaltyUndo: (eventId: number) =>
     request<StaffCard>('POST', `/api/staff/loyalty/${eventId}/undo`, undefined, staffSession.get()?.token),
 
+  loyaltyRules: () => request<{ maxStampsPerDay: number }>('GET', '/api/admin/loyalty-rules', undefined, staffSession.get()?.token),
+  saveLoyaltyRules: (maxStampsPerDay: number) =>
+    request<{ maxStampsPerDay: number }>('PUT', '/api/admin/loyalty-rules', { maxStampsPerDay }, staffSession.get()?.token),
+  publicLoyaltyRules: () => request<{ goal: number; maxStampsPerDay: number }>('GET', '/api/public/loyalty-rules'),
   subscriptionRules: () => request<{ maxPerDay: number }>('GET', '/api/admin/subscription-rules', undefined, staffSession.get()?.token),
   saveSubscriptionRules: (maxPerDay: number) =>
     request<{ maxPerDay: number }>('PUT', '/api/admin/subscription-rules', { maxPerDay }, staffSession.get()?.token),
@@ -436,6 +475,15 @@ export const api = {
       undefined,
       staffSession.get()?.token,
     ),
+  loyaltyStats: (from: string, to: string, shop?: string) =>
+    request<LoyaltyStats>(
+      'GET',
+      `/api/admin/loyalty?from=${from}&to=${to}${shop ? `&shop=${encodeURIComponent(shop)}` : ''}`,
+      undefined,
+      staffSession.get()?.token,
+    ),
+  loyaltyRemind: (customerId: number) =>
+    request<{ devices: number }>('POST', `/api/admin/loyalty/${customerId}/remind`, undefined, staffSession.get()?.token),
   /** Télécharge un export CSV (le jeton est envoyé dans l'en-tête, pas dans l'URL). */
   downloadCsv: async (kind: 'consommations' | 'abonnements', from: string, to: string, shop?: string) => {
     const query = kind === 'consommations' ? `?from=${from}&to=${to}${shop ? `&shop=${encodeURIComponent(shop)}` : ''}` : '';

@@ -21,6 +21,8 @@ public class PlanService {
 	/** Boissons au maximum par jour et par abonné, réglable par l'administrateur (0 = sans limite). */
 	static final String KEY_MAX_PER_DAY = "subscription.max-per-day";
 	static final int DEFAULT_MAX_PER_DAY = 2;
+	/** Tampons de fidélité au maximum par jour et par client, réglable par l'administrateur (0 = sans limite). */
+	static final String KEY_MAX_STAMPS_PER_DAY = "loyalty.max-stamps-per-day";
 
 	private final PlanRepository plans;
 	private final AppSettingRepository settings;
@@ -32,17 +34,35 @@ public class PlanService {
 
 	@Transactional(readOnly = true)
 	public int maxPerDay() {
-		try {
-			return settings.findById(KEY_MAX_PER_DAY).map(s -> Integer.parseInt(s.getValue())).orElse(DEFAULT_MAX_PER_DAY);
-		} catch (NumberFormatException e) {
-			return DEFAULT_MAX_PER_DAY;
-		}
+		return intSetting(KEY_MAX_PER_DAY, DEFAULT_MAX_PER_DAY);
 	}
 
 	@Transactional
 	public int setMaxPerDay(int max) {
+		return saveInt(KEY_MAX_PER_DAY, max);
+	}
+
+	@Transactional(readOnly = true)
+	public int maxStampsPerDay() {
+		return intSetting(KEY_MAX_STAMPS_PER_DAY, Loyalty.MAX_STAMPS_PER_DAY);
+	}
+
+	@Transactional
+	public int setMaxStampsPerDay(int max) {
+		return saveInt(KEY_MAX_STAMPS_PER_DAY, max);
+	}
+
+	private int intSetting(String key, int fallback) {
+		try {
+			return settings.findById(key).map(s -> Integer.parseInt(s.getValue())).orElse(fallback);
+		} catch (NumberFormatException e) {
+			return fallback;
+		}
+	}
+
+	private int saveInt(String key, int max) {
 		String value = String.valueOf(max);
-		settings.findById(KEY_MAX_PER_DAY).ifPresentOrElse(s -> s.setValue(value), () -> settings.save(new AppSetting(KEY_MAX_PER_DAY, value)));
+		settings.findById(key).ifPresentOrElse(s -> s.setValue(value), () -> settings.save(new AppSetting(key, value)));
 		return max;
 	}
 

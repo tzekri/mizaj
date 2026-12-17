@@ -105,9 +105,10 @@ public class CounterService {
 		Instant now = Instant.now(clock);
 		// Limite par jour : « En ajouter quand même » (force) ne sert qu'au double scan, pas à dépasser la limite
 		long today = loyaltyEvents.sumStampsOfCustomerSince(customer, startOfToday());
-		if (today + count > Loyalty.MAX_STAMPS_PER_DAY) {
-			long left = Math.max(0, Loyalty.MAX_STAMPS_PER_DAY - today);
-			throw ApiException.conflict("DAILY_LIMIT", "Fidélité : " + Loyalty.MAX_STAMPS_PER_DAY + " tampons au maximum par jour. "
+		int maxPerDay = plans.maxStampsPerDay(); // 0 : sans limite
+		if (maxPerDay > 0 && today + count > maxPerDay) {
+			long left = Math.max(0, maxPerDay - today);
+			throw ApiException.conflict("DAILY_LIMIT", "Fidélité : " + maxPerDay + " tampon" + (maxPerDay > 1 ? "s" : "") + " au maximum par jour. "
 					+ (left == 0 ? "Déjà atteint aujourd'hui pour ce client : prochain tampon demain." : "Encore " + left + (left > 1 ? " possibles" : " possible") + " aujourd'hui."));
 		}
 		if (!force) {
@@ -283,7 +284,7 @@ public class CounterService {
 		return new LoyaltyView(customer.getLoyaltyStamps(), Loyalty.STAMPS_FOR_REWARD, customer.getLoyaltyRewards(),
 				last.map(LoyaltyEvent::getCreatedAt).orElse(null),
 				last.filter(e -> e.getCreatedAt().isAfter(now.minus(UNDO_WINDOW))).map(LoyaltyEvent::getId).orElse(null),
-				(int) loyaltyEvents.sumStampsOfCustomerSince(customer, startOfToday()), Loyalty.MAX_STAMPS_PER_DAY);
+				(int) loyaltyEvents.sumStampsOfCustomerSince(customer, startOfToday()), plans.maxStampsPerDay());
 	}
 
 	private Instant startOfToday() {

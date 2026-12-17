@@ -1449,3 +1449,9 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .promo__dots span { width: 1.1vh; height: 1.1vh; border-radius: 50%; background: rgba(255, 255, 255, 0.35); transition: background 0.3s; }
 .promo__dots span.on { background: var(--white); }
 @media (prefers-reduced-motion: reduce) { .promo__fade { animation: none; } }
+
+/* Tableau de bord : titre de la section fidélité */
+.dash-section { margin: 34px 0 14px; padding-top: 22px; border-top: 1px solid var(--line, rgba(0,0,0,.1)); font-size: 1.35rem; }
+.dash small.muted { color: var(--muted); }
+.dash-kpis .kpi--hero small { color: var(--accent-soft); opacity: .85; }
+.daily-limit__help { flex-basis: 100%; margin: 0; }

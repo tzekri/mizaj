@@ -148,7 +148,7 @@ public class CardService {
 						LocalDate.now(clock.withZone(zone)).atStartOfDay(zone).toInstant()),
 				plans.maxPerDay(),
 				new LoyaltyView(customer.getLoyaltyStamps(), Loyalty.STAMPS_FOR_REWARD, customer.getLoyaltyRewards(), null, null, 0,
-						Loyalty.MAX_STAMPS_PER_DAY));
+						plans.maxStampsPerDay()));
 	}
 
 	private Customer load(long customerId) {

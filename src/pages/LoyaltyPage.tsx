@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { customerToken } from '../api';
+import { api, customerToken } from '../api';
 import { BRAND, PHOTOS, img } from '../config';
 import { PageHero } from '../components/Layout';
 import { LoyaltyStamps, RewardChoices } from '../components/loyalty';
@@ -9,15 +9,24 @@ import { SignupForm } from './Subscribe';
 /** Doit rester égal à Loyalty.STAMPS_FOR_REWARD côté serveur (la carte du client affiche la valeur du serveur). */
 const GOAL = 9;
 
-const STEPS = [
+/** maxPerDay : tampons au maximum par jour, réglé dans l'administration (0 = sans limite). */
+const steps = (maxPerDay: number) => [
   { n: '01', title: 'Créez votre carte', text: 'Avec votre numéro, en 30 secondes : votre carte QR est dans votre téléphone. C’est gratuit.' },
-  { n: '02', title: 'Un tampon par boisson', text: 'À chaque boisson achetée, montrez votre QR code : le barista pose un tampon (2 par jour au maximum).' },
+  {
+    n: '02',
+    title: 'Un tampon par boisson',
+    text: `À chaque boisson achetée, montrez votre QR code : le barista pose un tampon${maxPerDay > 0 ? ` (${maxPerDay} par jour au maximum)` : ''}.`,
+  },
   { n: '03', title: `La ${GOAL + 1}ᵉ est offerte`, text: `Après ${GOAL} boissons, la suivante est pour nous. Et la carte recommence.` },
 ];
 
 /** Page de la carte de fidélité : le principe et l'inscription (même compte et même QR que l'abonnement). */
 export default function LoyaltyPage() {
   const loggedIn = !!customerToken.get();
+  const [maxPerDay, setMaxPerDay] = useState(2);
+  useEffect(() => {
+    api.publicLoyaltyRules().then((r) => setMaxPerDay(r.maxStampsPerDay)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     document.title = `Carte de fidélité · ${BRAND.name}`;
@@ -40,7 +49,7 @@ export default function LoyaltyPage() {
             <p>Encore 3 boissons et la suivante est offerte !</p>
           </div>
           <ol className="loyalty-steps">
-            {STEPS.map((s) => (
+            {steps(maxPerDay).map((s) => (
               <li key={s.n}>
                 <span>{s.n}</span>
                 <div>

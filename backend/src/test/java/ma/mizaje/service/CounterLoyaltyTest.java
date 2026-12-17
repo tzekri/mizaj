@@ -32,6 +32,7 @@ class CounterLoyaltyTest {
 	private Customer customer;
 	private LoyaltyEventRepository events;
 	private CounterService counter;
+	private PlanService plans;
 	private LoyaltyEvent last;
 
 	@BeforeEach
@@ -55,10 +56,11 @@ class CounterLoyaltyTest {
 		when(events.findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(customer))
 				.thenAnswer(i -> Optional.ofNullable(last).filter(e -> e.getCancelledAt() == null));
 		when(events.findById(100L)).thenAnswer(i -> Optional.ofNullable(last));
-		PlanService plans = mock(PlanService.class);
+		plans = mock(PlanService.class);
 		Plan plan = new Plan("espresso", "Espresso", "", 120, 20, 30, "espresso", "espressos", 1);
 		when(plans.displayed(any(), any())).thenReturn(plan);
 		when(plans.proposed(any())).thenReturn(plan);
+		when(plans.maxStampsPerDay()).thenReturn(2);
 		Clock clock = Clock.fixed(NOW, ZoneOffset.UTC);
 		counter = new CounterService(customers, mock(SubscriptionRepository.class), mock(RedemptionRepository.class), staffUsers,
 				plans, events, mock(CardService.class), mock(ma.mizaje.push.PushService.class), clock, ZoneId.of("Africa/Casablanca"));
@@ -95,6 +97,15 @@ class CounterLoyaltyTest {
 		when(events.sumStampsOfCustomerSince(any(), any())).thenReturn(2L);
 		assertEquals("DAILY_LIMIT", assertThrows(ApiException.class, () -> counter.stamp(1L, 7L, 1, true)).getCode());
 		assertEquals(0, customer.getLoyaltyStamps());
+	}
+
+	@Test
+	void theDailyLimitIsSetByTheAdminAndZeroMeansNoLimit() {
+		when(events.sumStampsOfCustomerSince(any(), any())).thenReturn(2L);
+		when(plans.maxStampsPerDay()).thenReturn(3);
+		assertEquals(1, counter.stamp(1L, 7L, 1, true).loyalty().stamps());
+		when(plans.maxStampsPerDay()).thenReturn(0);
+		assertEquals(6, counter.stamp(1L, 7L, 5, true).loyalty().stamps());
 	}
 
 	@Test

@@ -56,6 +56,12 @@ public class PublicController {
 		return plans.activePlans();
 	}
 
+	/** Règles de la carte de fidélité affichées sur /fidelite. */
+	@GetMapping("/loyalty-rules")
+	java.util.Map<String, Integer> loyaltyRules() {
+		return java.util.Map.of("goal", ma.mizaje.service.Loyalty.STAMPS_FOR_REWARD, "maxStampsPerDay", plans.maxStampsPerDay());
+	}
+
 	@GetMapping("/config")
 	SignupConfig config() {
 		return new SignupConfig(otp.verificationEnabled(), plans.maxPerDay());

@@ -150,6 +150,10 @@ public final class Dtos {
 	}
 
 	/** Réglage de l'abonnement : boissons au maximum par jour et par abonné (0 = sans limite). */
+	/** Carte de fidélité : tampons au maximum par jour et par client (0 = sans limite). */
+	public record LoyaltyRules(@jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(10) int maxStampsPerDay) {
+	}
+
 	public record SubscriptionRules(@jakarta.validation.constraints.Min(0) @jakarta.validation.constraints.Max(20) int maxPerDay) {
 	}
 }

@@ -517,8 +517,8 @@ function LoyaltyPanel({ card, busy, onStamp, onReward, onUndo }: {
   const [count, setCount] = useState(1);
   useEffect(() => setCount(1), [card.customerId, card.loyalty.lastAt]);
   const l = card.loyalty;
-  // Limite par jour et par client : le sélecteur ne propose que ce qui reste aujourd'hui
-  const left = Math.max(0, l.maxPerDay - l.stampsToday);
+  // Limite par jour et par client (0 = sans limite) : le sélecteur ne propose que ce qui reste aujourd'hui
+  const left = l.maxPerDay > 0 ? Math.max(0, l.maxPerDay - l.stampsToday) : 10;
   return (
     <section className="loyalty-panel">
       <div className="loyalty-panel__head">
@@ -548,7 +548,9 @@ function LoyaltyPanel({ card, busy, onStamp, onReward, onUndo }: {
         </div>
       ) : null}
       <p className={`loyalty-panel__today ${left === 0 ? 'loyalty-panel__today--full' : ''}`}>
-        Aujourd’hui : {l.stampsToday} / {l.maxPerDay} tampon{l.maxPerDay > 1 ? 's' : ''}
+        {l.maxPerDay > 0
+          ? <>Aujourd’hui : {l.stampsToday} / {l.maxPerDay} tampon{l.maxPerDay > 1 ? 's' : ''}</>
+          : <>Aujourd’hui : {l.stampsToday} tampon{l.stampsToday > 1 ? 's' : ''} (sans limite par jour)</>}
         {left === 0 && ' — limite du jour atteinte, prochain tampon demain'}
       </p>
       {l.undoableEventId && (
@@ -777,6 +779,8 @@ function Admin({ onAuthError }: { onAuthError: () => void }) {
         <Link to="/affiche" className="btn btn--outline btn--sm">Affiche QR « Abonnement » à imprimer</Link>
       </p>
 
+      <h2>Carte de fidélité</h2>
+      <StampLimit />
       <PlansEditor />
       <PushAdmin />
 
@@ -916,6 +920,46 @@ function PushAdmin() {
         {error && <p className="form-error">{error}</p>}
       </form>
     </>
+  );
+}
+
+/** Carte de fidélité : tampons au maximum par jour et par client (0 = sans limite). */
+function StampLimit() {
+  const [value, setValue] = useState<number | null>(null);
+  const [saved, setSaved] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api.loyaltyRules().then((r) => { setValue(r.maxStampsPerDay); setSaved(r.maxStampsPerDay); }).catch((e) => setError((e as ApiError).message));
+  }, []);
+
+  async function save(e: FormEvent) {
+    e.preventDefault();
+    if (value == null) return;
+    setError(null);
+    try {
+      const r = await api.saveLoyaltyRules(value);
+      setValue(r.maxStampsPerDay);
+      setSaved(r.maxStampsPerDay);
+    } catch (err) {
+      setError((err as ApiError).message);
+    }
+  }
+
+  if (value == null) return error ? <p className="form-error">{error}</p> : null;
+  return (
+    <form className="daily-limit" onSubmit={save}>
+      <label>
+        Tampons au maximum par jour et par client (0 = sans limite)
+        <input type="number" min={0} max={10} value={value} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setValue(Number(e.target.value))} />
+      </label>
+      <button className="btn btn--accent btn--sm" disabled={value === saved}>Enregistrer</button>
+      {value === saved && <span className="daily-limit__now">{saved === 0 ? 'Sans limite' : `Limite actuelle : ${saved} tampon${saved > 1 ? 's' : ''} par jour`}</span>}
+      {error && <p className="form-error">{error}</p>}
+      <p className="dash-note daily-limit__help">
+        Évite qu’un client remplisse sa carte en un jour (ex. en payant pour tout un groupe). La boisson offerte n’est pas concernée.
+      </p>
+    </form>
   );
 }
 

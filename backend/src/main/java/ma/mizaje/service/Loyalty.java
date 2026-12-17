@@ -5,7 +5,7 @@ public final class Loyalty {
 
 	public static final int STAMPS_FOR_REWARD = 9;
 
-	/** Tampons au maximum par jour et par client (boissons payées comptées pour la fidélité). */
+	/** Tampons au maximum par jour et par client, par défaut : réglable dans l'administration (PlanService). */
 	public static final int MAX_STAMPS_PER_DAY = 2;
 
 	private Loyalty() {

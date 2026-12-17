@@ -1,6 +1,7 @@
 package ma.mizaje.repo;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import ma.mizaje.domain.Customer;
 import ma.mizaje.domain.LoyaltyEvent;
@@ -8,6 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface LoyaltyEventRepository extends JpaRepository<LoyaltyEvent, Long> {
+
+	/** Toutes les opérations non annulées, avec leur client (tableau de bord fidélité). */
+	@Query("select e from LoyaltyEvent e join fetch e.customer where e.cancelledAt is null")
+	List<LoyaltyEvent> findAllActiveWithCustomer();
 
 	Optional<LoyaltyEvent> findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(Customer customer);
 

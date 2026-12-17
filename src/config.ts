@@ -12,11 +12,12 @@ export const BRAND = {
   /** Devise de la marque en darija (« bass bass, a ki dima »), jeu de mots avec Kidima. */
   slogan: 'بس بس ا كي ديما',
   since: 2024,
-  phone: '+212 6 61 93 84 33',
-  whatsapp: '212661938433',
-  email: 'contact@kidima.ma',
-  instagram: 'https://www.instagram.com/',
-  tiktok: 'https://www.tiktok.com/',
+  phone: '+212 7 73 65 24 40',
+  whatsapp: '212773652440',
+  email: 'kidimacoffee@gmail.com',
+  instagram: 'https://www.instagram.com/kidimacoffee',
+  facebook: 'https://www.facebook.com/kidima',
+  tiktok: 'https://www.tiktok.com/@kidima',
 };
 
 // Photos Unsplash (licence libre), référencées par identifiant.

@@ -59,7 +59,7 @@ public class PushService {
 	private volatile byte[] publicKey;
 
 	public PushService(PushSubscriptionRepository subscriptions, CustomerRepository customers, AppSettingRepository settings,
-			ObjectMapper json, Clock clock, @Value("${app.push.subject:mailto:contact@kidima.ma}") String subject) {
+			ObjectMapper json, Clock clock, @Value("${app.push.subject:mailto:kidimacoffee@gmail.com}") String subject) {
 		this.subscriptions = subscriptions;
 		this.customers = customers;
 		this.settings = settings;
@@ -109,14 +109,22 @@ public class PushService {
 		return new long[] {subscriptions.countCustomers(), subscriptions.count()};
 	}
 
-	/** Envoie au client (tous ses appareils), après la validation de l'opération en cours. */
+	/** Envoie au client (tous ses appareils), après la validation de l'opération en cours ; renvoie le nombre d'appareils. */
 	@Transactional
-	public void notify(Customer customer, Message message) {
+	public int notify(Customer customer, Message message) {
 		ensureKeys();
 		List<Target> targets = subscriptions.findByCustomer(customer).stream().map(Target::of).toList();
 		if (!targets.isEmpty()) {
 			afterCommit(() -> targets.forEach(t -> sender.submit(() -> send(t, message))));
 		}
+		return targets.size();
+	}
+
+	/** Identifiants des clients qui reçoivent les notifications. */
+	@Transactional(readOnly = true)
+	public java.util.Set<Long> subscribedCustomerIds() {
+		return subscriptions.findAll().stream().map(s -> s.getCustomer().getId())
+				.collect(java.util.stream.Collectors.toSet());
 	}
 
 	/** Envoie à tous les clients abonnés ; renvoie le nombre d'appareils visés. */
