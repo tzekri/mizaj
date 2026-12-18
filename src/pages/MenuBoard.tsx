@@ -16,8 +16,8 @@ const BOARDS = [
   { id: 'fresh', group: 'frais', slugs: ['cocktail', 'milkshake'], layout: 'sections' },
 ] as const;
 
-/** La TV passe d'un tableau au suivant toutes les 40 secondes (le temps de lire et de choisir). */
-const SWITCH_MS = 40_000;
+/** La TV passe d'un tableau au suivant toutes les 6 secondes. */
+const SWITCH_MS = 6_000;
 /** Le menu est relu toutes les minutes : un prix changé dans l'administration s'affiche tout seul. */
 const REFRESH_MS = 60_000;
 

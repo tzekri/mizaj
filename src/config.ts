@@ -43,9 +43,9 @@ export const PHOTOS = {
 };
 
 export const SHOPS = [
-  // Horaires provisoires ; addressAr : l'adresse en arabe, affichée sous l'adresse en français.
+  // addressAr : l'adresse en arabe, affichée sous l'adresse en français.
   // name : aussi enregistré sur les comptes barista et l'historique, et donne l'identifiant de l'écran TV du Défi (« OULFATV »).
-  { name: 'Oulfa', address: 'Abraj Al Azhar', addressAr: 'أبراج الأزهر', city: 'Casablanca', hours: '7h00 – 23h00', photo: '/shops/oulfa.jpg' },
+  { name: 'Oulfa', address: 'Abraj Al Azhar', addressAr: 'أبراج الأزهر', city: 'Casablanca', hours: '8h00 – 22h00', photo: '/shops/oulfa.jpg' },
 ];
 
 // Le menu (catégories, produits, prix) est géré dans l'administration : voir src/menu.ts et /api/public/menu.

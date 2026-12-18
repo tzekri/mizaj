@@ -32,7 +32,7 @@ export const GROUPS: Group[] = [
     title: 'Écrans TV',
     note: 'À ouvrir sur la TV, puis ⛶ pour le plein écran. Tout se met à jour tout seul.',
     links: [
-      { path: '/menu/tableau', title: 'Tableau menu', text: 'Tout le menu, 40 s par écran.', file: 'tv-tableau' },
+      { path: '/menu/tableau', title: 'Tableau menu', text: 'Tout le menu, 6 s par écran.', file: 'tv-tableau' },
       { path: '/menu/tableau?tableau=chauds', title: 'Tableau · cafés chauds', text: 'Seulement les cafés chauds (TV 1).', file: 'tv-chauds' },
       { path: '/menu/tableau?tableau=frais', title: 'Tableau · boissons fraîches', text: 'Cafés glacés, puis cocktails et milkshakes (TV 2).', file: 'tv-frais' },
       { path: '/menu/tableau?tableau=smoothie', title: 'Animation smoothie', text: 'Explique comment composer son smoothie, en boucle.', file: 'tv-smoothie' },
