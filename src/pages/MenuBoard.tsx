@@ -14,6 +14,7 @@ const BOARDS = [
   { id: 'chauds', group: 'chauds', slugs: ['coffee', 'hot-coffee'], layout: 'cards' },
   { id: 'glaces', group: 'frais', slugs: ['ice-coffee', 'ice-trendy', 'frappe'], layout: 'sections' },
   { id: 'fresh', group: 'frais', slugs: ['cocktail', 'milkshake'], layout: 'sections' },
+  { id: 'jus', group: 'frais', slugs: ['jus'], layout: 'sections' },
 ] as const;
 
 /** La TV passe d'un tableau au suivant toutes les 6 secondes. */

@@ -60,6 +60,7 @@ public class MenuSeeder implements ApplicationRunner {
 			applyOwnPhotos();
 			applyColdBoardPrices();
 			addWaterExtra();
+			addJuices();
 			return;
 		}
 		List<SeedCategory> seed;
@@ -88,6 +89,62 @@ public class MenuSeeder implements ApplicationRunner {
 		applyOwnPhotos();
 		applyColdBoardPrices();
 		addWaterExtra();
+		addJuices();
+	}
+
+	/** Drapeau en base : catégorie des jus (décembre 2026), une seule fois. */
+	static final String JUICES_2026_12 = "menu.juices.2026-12";
+	static final String JUICES = "jus";
+
+	/** Jus de la carte : nom, anciens noms, prix (modifiable ensuite dans l'administration), description, photo Unsplash. */
+	record Juice(List<String> names, int price, String description, String photo) {
+	}
+
+	static final List<Juice> JUICE_LIST = List.of(
+			new Juice(List.of("Jus de banane"), 18, "Banane fraîche mixée au lait, bien frais.", "1587132137056-bfbf0166836e"),
+			new Juice(List.of("Jus d’ananas"), 20, "Ananas frais pressé.", "1490885578174-acda8905c2c6"),
+			new Juice(List.of("Jus d’orange", "Jus d’orange pressé"), 15, "Oranges pressées minute.", "1632371027159-3e411104c6ea"));
+
+	/**
+	 * Catégorie « Les Jus » (banane, ananas, orange) juste avant les suppléments. Le jus d'orange déjà en base (masqué) est
+	 * réactivé et déplacé ; les autres sont créés. Une seule fois : prix et produits se gèrent ensuite dans l'administration.
+	 */
+	void addJuices() {
+		if (settings.existsById(JUICES_2026_12)) {
+			return;
+		}
+		settings.save(new AppSetting(JUICES_2026_12, "done"));
+		List<MenuCategory> all = categories.findAllByOrderBySortOrderAscIdAsc();
+		MenuCategory juices = all.stream().filter(c -> c.getSlug().equals(JUICES)).findFirst().orElse(null);
+		if (juices == null) {
+			MenuCategory extras = all.stream().filter(c -> c.getSlug().equals(EXTRAS)).findFirst().orElse(null);
+			int order = extras != null ? extras.getSortOrder() : all.stream().mapToInt(MenuCategory::getSortOrder).max().orElse(-1) + 1;
+			if (extras != null) {
+				extras.setSortOrder(order + 1); // les suppléments restent en fin de menu
+			}
+			juices = new MenuCategory(JUICES, order);
+			juices.update("Les", "Jus", "عصائر", MenuTone.ACCENT, "1632371027159-3e411104c6ea", true);
+			categories.save(juices);
+		}
+		List<MenuItem> existing = items.findAll();
+		for (int k = 0; k < JUICE_LIST.size(); k++) {
+			Juice j = JUICE_LIST.get(k);
+			MenuItem item = existing.stream().filter(i -> j.names().contains(i.getName())).findFirst().orElse(null);
+			if (item == null) {
+				item = new MenuItem(juices, k);
+				item.update(j.names().get(0), j.description(), j.price(), null, "33 cl", j.photo(), false, null, true);
+				items.save(item);
+				log.info("Menu : {} ajouté ({} DH)", j.names().get(0), j.price());
+			} else {
+				// Déjà en base : rangé dans les jus et réactivé, en gardant son prix s'il était proposé
+				int price = item.isAvailable() ? item.getPrice() : j.price();
+				item.update(j.names().get(0), j.description(), price, null, item.getVolume() == null ? "33 cl" : item.getVolume(),
+						item.getPhoto() == null ? j.photo() : item.getPhoto(), item.isFeatured(), item.getTag(), true);
+				item.setSecondPrice(null, null);
+				item.setCategory(juices);
+				item.setSortOrder(k);
+			}
+		}
 	}
 
 	/** Drapeau en base : supplément bouteille d'eau (décembre 2026), une seule fois. */

@@ -101,9 +101,10 @@ class MenuSeederTest {
 		assertFalse(pastries.isVisible());
 		assertTrue(coffee.isVisible() && hot.isVisible());
 		// Nouvelles boissons, au prix du tableau ; une boisson existante absente n'est pas recréée à 0 DH ; puis le supplément eau
-		assertEquals(List.of("Double Espresso", "Chocolat chaud", "Chocolat fondu", "Pistachio Latte", "Ubé Latte", "Bouteille d’eau"),
-				created.stream().map(MenuItem::getName).toList());
-		assertEquals(List.of(14, 12, 18, 24, 30, 2), created.stream().map(MenuItem::getPrice).toList());
+		// et les jus
+		assertEquals(List.of("Double Espresso", "Chocolat chaud", "Chocolat fondu", "Pistachio Latte", "Ubé Latte", "Bouteille d’eau",
+				"Jus de banane", "Jus d’ananas", "Jus d’orange"), created.stream().map(MenuItem::getName).toList());
+		assertEquals(List.of(14, 12, 18, 24, 30, 2, 18, 20, 15), created.stream().map(MenuItem::getPrice).toList());
 		assertEquals(mocaccino.getPhoto(), created.get(1).getPhoto());
 	}
 
