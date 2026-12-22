@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { disablePush, enablePush, pushState, type PushState } from '../push';
+import { SUBSCRIPTION_ENABLED } from '../config';
 
 /** « Ma carte » : activer les notifications (boisson offerte, fin d'abonnement, promos). */
 export default function PushToggle() {
@@ -32,14 +33,14 @@ export default function PushToggle() {
         {state === 'on' && (
           <>
             <b>Notifications activées</b>
-            <p>Vous serez prévenu de votre boisson offerte, de la fin de votre abonnement et des nouveautés Kidima.</p>
+            <p>Vous serez prévenu de votre boisson offerte{SUBSCRIPTION_ENABLED ? ', de la fin de votre abonnement' : ''} et des nouveautés Kidima.</p>
             <button className="btn btn--outline btn--sm" disabled={busy} onClick={() => run(disablePush)}>Désactiver</button>
           </>
         )}
         {state === 'off' && (
           <>
             <b>Ne ratez pas votre boisson offerte</b>
-            <p>Recevez une notification quand elle vous attend, avant la fin de votre abonnement et pour les nouveautés.</p>
+            <p>Recevez une notification quand elle vous attend{SUBSCRIPTION_ENABLED ? ', avant la fin de votre abonnement' : ''} et pour les nouveautés.</p>
             <button className="btn btn--copper btn--sm" disabled={busy} onClick={() => run(enablePush)}>
               🔔 Activer les notifications
             </button>

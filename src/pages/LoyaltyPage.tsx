@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, customerToken } from '../api';
-import { BRAND, PHOTOS, img } from '../config';
+import { BRAND, PHOTOS, SUBSCRIPTION_ENABLED, img } from '../config';
 import { PageHero } from '../components/Layout';
 import { LoyaltyStamps, RewardChoices } from '../components/loyalty';
 import { SignupForm } from './Subscribe';
@@ -61,8 +61,8 @@ export default function LoyaltyPage() {
           </ol>
           <RewardChoices />
           <p className="sub-fine">
-            Toutes les boissons payées comptent : cafés, boissons glacées, smoothies… Les boissons de l’abonnement, déjà payées
-            d’avance, ne donnent pas de tampon.
+            Toutes les boissons payées comptent : cafés, boissons glacées, smoothies…
+            {SUBSCRIPTION_ENABLED && ' Les boissons de l’abonnement, déjà payées d’avance, ne donnent pas de tampon.'}
           </p>
         </div>
         <div className="sub-form-wrap">

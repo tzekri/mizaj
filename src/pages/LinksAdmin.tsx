@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { SHOPS, SITE_URL } from '../config';
+import { SHOPS, SITE_URL, SUBSCRIPTION_ENABLED } from '../config';
 import { playLink, tvLink } from '../defi';
 
 export type UsefulLink = { path: string; title: string; text: string; file: string };
@@ -13,9 +13,11 @@ export const GROUPS: Group[] = [
     links: [
       { path: '/', title: 'Accueil', text: 'La page d’accueil du site.', file: 'accueil' },
       { path: '/menu', title: 'Menu', text: 'Toutes les boissons et leurs prix.', file: 'menu' },
-      { path: '/abonnement', title: 'Abonnement', text: 'Créer sa carte d’abonnement en 30 secondes.', file: 'abonnement' },
+      ...(SUBSCRIPTION_ENABLED
+        ? [{ path: '/abonnement', title: 'Abonnement', text: 'Créer sa carte d’abonnement en 30 secondes.', file: 'abonnement' }]
+        : []),
       { path: '/fidelite', title: 'Carte de fidélité', text: 'Le client crée sa carte gratuite : la 10ᵉ boisson offerte.', file: 'fidelite' },
-      { path: '/ma-carte', title: 'Ma carte', text: 'Le client retrouve sa carte QR et ses boissons restantes.', file: 'ma-carte' },
+      { path: '/ma-carte', title: 'Ma carte', text: SUBSCRIPTION_ENABLED ? 'Le client retrouve sa carte QR et ses boissons restantes.' : 'Le client retrouve sa carte QR et ses tampons.', file: 'ma-carte' },
       { path: '/smoothie', title: 'Compose ton smoothie', text: 'Le client compose son smoothie et le montre en caisse.', file: 'smoothie' },
       { path: '/defi', title: 'Défi 10 secondes', text: 'Le jeu du chrono, à jouer sur son téléphone.', file: 'defi' },
       ...SHOPS.map((s) => ({
@@ -50,7 +52,9 @@ export const GROUPS: Group[] = [
     title: 'Affiches à imprimer',
     note: 'Affiches A4 avec QR code, à poser en caisse ou sur les tables.',
     links: [
-      { path: '/affiche', title: 'Affiche Abonnement', text: 'QR code vers l’abonnement, avec les formules et les prix.', file: 'affiche-abonnement' },
+      ...(SUBSCRIPTION_ENABLED
+        ? [{ path: '/affiche', title: 'Affiche Abonnement', text: 'QR code vers l’abonnement, avec les formules et les prix.', file: 'affiche-abonnement' }]
+        : []),
       { path: '/affiche/fidelite', title: 'Affiche Fidélité', text: 'QR code vers la carte de fidélité : la 10ᵉ boisson offerte.', file: 'affiche-fidelite' },
       { path: '/affiche/defi', title: 'Affiche Défi 10 secondes', text: 'QR code vers le jeu, avec le cadeau à gagner.', file: 'affiche-defi' },
       { path: '/qr', title: 'Planche QR clients', text: 'Les QR codes clients sur une page A4, à découper.', file: 'planche-qr' },

@@ -3,6 +3,12 @@
 /** Partie franchise (page, liens, encart d'accueil) : masquée pour le moment, passer à true pour la réafficher. */
 export const FRANCHISE_ENABLED = false;
 
+/**
+ * Abonnements : masqués pour le moment (menu, accueil, Ma carte, TV, ventes au comptoir). Les abonnements déjà en cours
+ * restent utilisables jusqu'à leur fin. Passer à true pour les remettre ; /abonnement mène à la carte de fidélité.
+ */
+export const SUBSCRIPTION_ENABLED = false;
+
 /** Adresse officielle du site : celle des liens partagés et des QR codes. */
 export const SITE_URL = 'https://kidima.ma';
 

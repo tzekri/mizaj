@@ -182,7 +182,7 @@ export default function Juice() {
                   <button className="btn btn--outline btn--block" disabled={!base} onClick={saveFavorite}>★ Enregistrer en favori</button>
                 ) : (
                   <p className="juice__hint">
-                    <Link to="/abonnement">Créez votre carte Kidima</Link> pour enregistrer vos smoothies favoris et les recommander en un geste.
+                    <Link to="/fidelite">Créez votre carte Kidima</Link> pour enregistrer vos smoothies favoris et les recommander en un geste.
                   </p>
                 )}
                 {saved && <p className="notice notice--ok">{saved}</p>}

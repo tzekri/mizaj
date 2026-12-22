@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type MenuCategory, type MenuItem } from '../api';
-import { BRAND } from '../config';
+import { BRAND, SUBSCRIPTION_ENABLED } from '../config';
 import { extrasLine, menuPhoto, prices } from '../menu';
 import TvSubscription, { usePlans } from '../components/TvSubscription';
 import TvSmoothie, { SMOOTHIE_MS, useJuiceCatalog } from '../components/TvSmoothie';
@@ -25,7 +25,7 @@ const REFRESH_MS = 60_000;
 /** ?tableau=chauds|frais|abonnement|smoothie : seulement ces écrans ; sans paramètre, tous. */
 const chosen = () => new URLSearchParams(window.location.search).get('tableau');
 /** L'écran « Abonnement » ne passe plus dans le défilement ; ?abonnement=oui le remet après chaque tour. */
-const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') === 'oui';
+const withSubscription = () => SUBSCRIPTION_ENABLED && new URLSearchParams(window.location.search).get('abonnement') === 'oui';
 /** L'animation « Compose ton smoothie » ne passe plus dans le défilement ; ?smoothie=oui la remet avec les boissons fraîches. */
 const withSmoothie = () => new URLSearchParams(window.location.search).get('smoothie') === 'oui';
 
@@ -50,7 +50,7 @@ export default function MenuBoard() {
   // Tableaux demandés qui ont au moins une catégorie affichée
   const wanted = BOARDS.filter((b) => b.group === fixed || b.id === fixed);
   const menuBoards = (wanted.length ? wanted : BOARDS).filter((b) => menu?.some((c) => (b.slugs as readonly string[]).includes(c.slug)));
-  const sub = plans?.length ? [{ id: 'abonnement', group: 'abonnement', slugs: [], layout: 'abonnement' } as const] : [];
+  const sub = SUBSCRIPTION_ENABLED && plans?.length ? [{ id: 'abonnement', group: 'abonnement', slugs: [], layout: 'abonnement' } as const] : [];
   const smoothie =
     juice?.ingredients.some((i) => i.available) && fixed !== 'chauds'
       ? [{ id: 'smoothie', group: 'smoothie', slugs: [], layout: 'smoothie' } as const]

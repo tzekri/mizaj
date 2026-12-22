@@ -14,7 +14,7 @@ import Shops from './pages/Shops';
 import Franchise from './pages/Franchise';
 import Chrono from './pages/Chrono';
 import ChronoScreen from './pages/ChronoScreen';
-import { FRANCHISE_ENABLED } from './config';
+import { FRANCHISE_ENABLED, SUBSCRIPTION_ENABLED } from './config';
 import Subscribe from './pages/Subscribe';
 import MyCard from './pages/MyCard';
 import LoyaltyPage from './pages/LoyaltyPage';
@@ -56,11 +56,12 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/menu/:slug" element={<MenuCategory />} />
           <Route path="/nos-cafes" element={<Shops />} />
           {FRANCHISE_ENABLED && <Route path="/franchise" element={<Franchise />} />}
-          <Route path="/abonnement" element={<Subscribe />} />
+          {/* Abonnements masqués : les anciens liens et QR « abonnement » mènent à la carte de fidélité */}
+          <Route path="/abonnement" element={SUBSCRIPTION_ENABLED ? <Subscribe /> : <Navigate to="/fidelite" replace />} />
           <Route path="/ma-carte" element={<MyCard />} />
           <Route path="/fidelite" element={<LoyaltyPage />} />
           <Route path="/barista" element={<Barista />} />
-          <Route path="/affiche" element={<Poster />} />
+          <Route path="/affiche" element={SUBSCRIPTION_ENABLED ? <Poster /> : <Navigate to="/affiche/fidelite" replace />} />
           <Route path="/affiche/defi" element={<ChronoPoster />} />
           <Route path="/affiche/fidelite" element={<LoyaltyPoster />} />
           <Route path="/qr" element={<QrSheet />} />

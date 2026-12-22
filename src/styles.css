@@ -1455,3 +1455,33 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .dash small.muted { color: var(--muted); }
 .dash-kpis .kpi--hero small { color: var(--accent-soft); opacity: .85; }
 .daily-limit__help { flex-basis: 100%; margin: 0; }
+
+/* Tombola : formulaire, puis tirage en plein écran */
+.raffle-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin: 0 0 28px; padding: 18px; border-radius: 14px; background: var(--white); }
+.raffle-form label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.88rem; }
+.raffle-form input { width: 150px; font: inherit; padding: 10px 14px; border: 1.5px solid #e0d6cb; border-radius: 10px; }
+.raffle-form__prize { flex: 1 1 260px; }
+.raffle-form__prize input { width: 100%; }
+.raffle-form .dash-note { flex-basis: 100%; margin: 0; }
+.raffle-admin__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.raffle-show { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; padding: 2vh 4vw; overflow: hidden; background: var(--bg-dark); color: var(--white); text-align: center; outline: none; }
+.raffle-show > img { width: 9vh; }
+.raffle-show p { margin: 0; }
+.raffle-show__title { font-size: clamp(1.3rem, 4vh, 3rem); font-weight: 600; }
+.raffle-drum { flex: 1 1 0; min-height: 0; width: 100%; }
+/* Boule gagnante : 1em = son diamètre */
+.raffle-show__ball { flex-shrink: 0; font-size: min(44vh, 70vw); width: 1em; height: 1em; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 33% 28%, #fff 0 4%, #f8d971 30%, #d9a43a 75%, #a87a1c); box-shadow: 0 3vh 6vh rgba(0, 0, 0, 0.45); animation: raffle-pop 0.9s ease both; }
+.raffle-show__ball::before { content: ''; grid-area: 1 / 1; width: 74%; height: 74%; border-radius: 50%; background: #fffdf8; box-shadow: inset 0 1vh 2vh rgba(0, 0, 0, 0.18); }
+.raffle-show__ball span { grid-area: 1 / 1; z-index: 1; font-weight: 800; line-height: 1; color: var(--bg-dark); font-variant-numeric: tabular-nums; }
+.raffle-show__prize { font-size: clamp(1.05rem, 3.4vh, 2.8rem); font-weight: 600; line-height: 1.25; }
+.raffle-show__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; min-height: 48px; z-index: 1; }
+.raffle-show__confetti i { position: absolute; top: -4vh; width: 1.2vh; height: 2.2vh; background: var(--accent-on-dark); animation: raffle-fall 3.2s linear infinite; }
+.raffle-show__confetti i:nth-child(3n) { background: #c1272d; }
+.raffle-show__confetti i:nth-child(3n + 1) { background: #2e8b57; }
+@keyframes raffle-pop { 0% { transform: translateY(25vh) scale(0.15) rotate(-540deg); } 75% { transform: scale(1.08); } 100% { transform: none; } }
+@keyframes raffle-fall { to { transform: translateY(112vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .raffle-show__confetti { display: none; } .raffle-show__ball { animation: none; } }
+.raffle-show .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.raffle-show .btn--ghost { background: transparent; color: var(--white); }
+.raffle-show { background: radial-gradient(circle at 50% 42%, #1f5490 0, #0f3260 38%, #071a33 80%); }
+.raffle-show:not(.raffle-show--done) .raffle-show__actions { display: none; }

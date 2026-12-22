@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, type JuiceIngredient, type Plan } from '../api';
-import { BRAND, FRANCHISE_ENABLED, PHOTOS, SHOPS, img } from '../config';
+import { BRAND, FRANCHISE_ENABLED, PHOTOS, SHOPS, SUBSCRIPTION_ENABLED, img } from '../config';
 import { menuPhoto, priceText, useMenu } from '../menu';
 import { Header } from '../components/Layout';
 import { Arrow, Clock, Pin } from '../components/Icons';
@@ -38,8 +38,8 @@ function Hero() {
             <em>à la marocaine.</em>
           </h1>
           <p className="k-hero__lead">
-            Espresso, lattes, chocolats et smoothies mixés minute, servis dans notre coffee shop de l’Oulfa. Votre carte d’abonné
-            tient dans votre téléphone.
+            Espresso, lattes, chocolats et smoothies mixés minute, servis dans notre coffee shop de l’Oulfa.{' '}
+            {SUBSCRIPTION_ENABLED ? 'Votre carte d’abonné tient dans votre téléphone.' : 'Votre carte de fidélité tient dans votre téléphone.'}
           </p>
           <div className="k-hero__ctas">
             <Link to="/menu" className="btn btn--copper">Voir le menu</Link>
@@ -49,7 +49,8 @@ function Hero() {
           </div>
           <ul className="k-hero__facts">
             <li><strong>{SHOPS.length}</strong> coffee shop{SHOPS.length > 1 ? 's' : ''}</li>
-            {perEspresso !== null && <li><strong>{dh(perEspresso)}</strong> l’espresso abonné</li>}
+            {SUBSCRIPTION_ENABLED && perEspresso !== null && <li><strong>{dh(perEspresso)}</strong> l’espresso abonné</li>}
+            {!SUBSCRIPTION_ENABLED && <li><strong>10ᵉ</strong> boisson offerte</li>}
             <li><strong>100 %</strong> pressé minute</li>
           </ul>
         </div>
@@ -64,6 +65,7 @@ function Hero() {
 
 /** Second bouton du héros : la franchise, ou l'abonnement tant qu'elle est masquée. */
 function SecondCta({ from }: { from: number | null }) {
+  if (!SUBSCRIPTION_ENABLED && !FRANCHISE_ENABLED) return <Link to="/fidelite" className="btn btn--ghost">🎁 La 10ᵉ boisson offerte</Link>;
   return FRANCHISE_ENABLED ? (
     <Link to="/franchise" className="btn btn--ghost">Devenir franchisé</Link>
   ) : (
@@ -80,14 +82,23 @@ const WAYS = [
     cta: 'Voir le menu',
     photo: '1763208387697-fe0a913bfed9',
   },
-  {
-    n: '02',
-    to: '/abonnement',
-    title: 'L’abonnement',
-    text: 'Des espressos ou des boissons au lait à prix doux, avec une carte QR dans votre téléphone.',
-    cta: 'Choisir ma formule',
-    photo: PHOTOS.espressoPour,
-  },
+  SUBSCRIPTION_ENABLED
+    ? {
+        n: '02',
+        to: '/abonnement',
+        title: 'L’abonnement',
+        text: 'Des espressos ou des boissons au lait à prix doux, avec une carte QR dans votre téléphone.',
+        cta: 'Choisir ma formule',
+        photo: PHOTOS.espressoPour,
+      }
+    : {
+        n: '02',
+        to: '/fidelite',
+        title: 'La carte de fidélité',
+        text: 'Gratuite, dans votre téléphone : un tampon par boisson, et la 10ᵉ est offerte.',
+        cta: 'Créer ma carte',
+        photo: PHOTOS.espressoPour,
+      },
   {
     n: '03',
     to: '/smoothie',
@@ -276,7 +287,7 @@ export default function Home() {
       <Hero />
       <Ways />
       <Products />
-      <SubscriptionTeaser />
+      {SUBSCRIPTION_ENABLED && <SubscriptionTeaser />}
       <JuiceTeaser />
       {FRANCHISE_ENABLED && <FranchiseCard />}
       <ShopsStrip />

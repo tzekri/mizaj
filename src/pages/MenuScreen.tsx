@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { api, type MenuCategory, type MenuItem } from '../api';
-import { BRAND } from '../config';
+import { BRAND, SUBSCRIPTION_ENABLED } from '../config';
 import { EXTRAS, extrasLine, menuPhoto, priceText } from '../menu';
 import TvSubscription, { usePlans } from '../components/TvSubscription';
 
@@ -20,7 +20,7 @@ const chosen = () =>
     .map((s) => s.trim())
     .filter(Boolean);
 /** L'écran « Abonnement » ne passe plus dans le défilement ; ?abonnement=oui le remet après chaque tour du menu. */
-const withSubscription = () => new URLSearchParams(window.location.search).get('abonnement') === 'oui';
+const withSubscription = () => SUBSCRIPTION_ENABLED && new URLSearchParams(window.location.search).get('abonnement') === 'oui';
 
 /** Écran menu du coffee shop (TV au-dessus du comptoir) : une catégorie à la fois, prix à jour depuis l'administration. */
 export default function MenuScreen() {

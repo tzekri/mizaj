@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { BRAND, FRANCHISE_ENABLED, SHOPS } from '../config';
+import { BRAND, FRANCHISE_ENABLED, SHOPS, SUBSCRIPTION_ENABLED } from '../config';
 import { Facebook, Instagram, Search, Tiktok, Whatsapp } from './Icons';
 
 /** Logo officiel, couleurs d'origine (fond crème) ; « full » : logo complet. */
@@ -20,7 +20,7 @@ export function Logo({ small = false, full = false, hidden = false }: { small?: 
 const NAV = [
   { to: '/', label: 'Accueil' },
   { to: '/menu', label: 'Menu' },
-  { to: '/abonnement', label: 'Abonnement' },
+  ...(SUBSCRIPTION_ENABLED ? [{ to: '/abonnement', label: 'Abonnement' }] : []),
   { to: '/fidelite', label: 'Fidélité' },
   { to: '/ma-carte', label: 'Ma carte' },
   { to: '/smoothie', label: 'Compose ton smoothie' },

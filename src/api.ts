@@ -196,6 +196,9 @@ export type PartnerInput = {
   image?: string;
 };
 
+/** Tombola : tickets firstTicket à lastTicket ; numbers : numéros tirés dans l'ordre, le dernier est le gagnant actuel. */
+export type Raffle = { id: number; prize: string; firstTicket: number; lastTicket: number; createdAt: string; numbers: number[] };
+
 // --- Pub de la semaine (page /promo) ---
 
 export type WeeklyAdPublic = { id: number; title: string; description?: string; image: string; endsOn: string };
@@ -386,6 +389,9 @@ export const staffSession = {
 
 // --- Requêtes ---
 
+/** Évènement émis quand le serveur refuse la connexion du personnel. */
+export const STAFF_EXPIRED = 'kidima:staff-expired';
+
 async function request<T>(method: string, path: string, body?: unknown, token?: string | null): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -403,6 +409,8 @@ async function request<T>(method: string, path: string, body?: unknown, token?: 
     throw new ApiError(503, 'Le service d’abonnement est momentanément indisponible. Réessayez dans quelques instants.');
   }
   if (!res.ok) {
+    // Connexion du personnel expirée (12 h) : l'espace barista revient à l'écran de connexion, quel que soit l'onglet
+    if (res.status === 401 && token && token === staffSession.get()?.token) window.dispatchEvent(new Event(STAFF_EXPIRED));
     const message =
       data?.message ??
       (res.status === 401 ? 'Session expirée, reconnectez-vous.' : res.status === 403 ? 'Accès refusé.' : 'Erreur, réessayez.');
@@ -561,6 +569,11 @@ export const api = {
   saveChronoSettings: (s: ChronoSettings) => request<ChronoSettings>('PUT', '/api/admin/chrono', s, staffSession.get()?.token),
   weeklyAd: () => request<WeeklyAdPublic | null>('GET', '/api/public/weekly-ad'),
   weeklyAdsNow: () => request<WeeklyAdPublic[]>('GET', '/api/public/weekly-ads'),
+  raffles: () => request<Raffle[]>('GET', '/api/admin/raffles', undefined, staffSession.get()?.token),
+  createRaffle: (r: { prize: string; tickets: number; firstTicket: number }) =>
+    request<Raffle>('POST', '/api/admin/raffles', r, staffSession.get()?.token),
+  drawRaffle: (id: number) => request<Raffle>('POST', `/api/admin/raffles/${id}/draw`, undefined, staffSession.get()?.token),
+  deleteRaffle: (id: number) => request<void>('DELETE', `/api/admin/raffles/${id}`, undefined, staffSession.get()?.token),
   weeklyAds: () => request<WeeklyAd[]>('GET', '/api/admin/weekly-ads', undefined, staffSession.get()?.token),
   createWeeklyAd: (a: WeeklyAdInput) => request<WeeklyAd>('POST', '/api/admin/weekly-ads', a, staffSession.get()?.token),
   updateWeeklyAd: (id: number, a: WeeklyAdInput) => request<WeeklyAd>('PUT', `/api/admin/weekly-ads/${id}`, a, staffSession.get()?.token),

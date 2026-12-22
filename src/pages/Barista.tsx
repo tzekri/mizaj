@@ -22,10 +22,12 @@ import {
   type Plan,
   type PlanInput,
   type Today,
+  STAFF_EXPIRED,
 } from '../api';
 
-import { SHOPS } from '../config';
+import { SHOPS, SUBSCRIPTION_ENABLED } from '../config';
 import Dashboard from './Dashboard';
+import RaffleAdmin from './RaffleAdmin';
 import MenuAdmin from './MenuAdmin';
 import ChronoAdmin from './ChronoAdmin';
 import PartnersAdmin from './PartnersAdmin';
@@ -42,13 +44,22 @@ import { Header } from '../components/Layout';
 
 export default function Barista() {
   const [session, setSession] = useState<StaffSession | null>(staffSession.get());
-  const [tab, setTab] = useState<'counter' | 'dashboard' | 'admin' | 'menu' | 'partners' | 'weekly' | 'links'>('counter');
+  const [tab, setTab] = useState<'counter' | 'dashboard' | 'admin' | 'menu' | 'partners' | 'weekly' | 'raffle' | 'links'>('counter');
 
   const logout = useCallback(() => {
     staffSession.set(null);
     setSession(null);
     setTab('counter');
   }, []);
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    const onExpired = () => {
+      logout();
+      setExpired(true);
+    };
+    window.addEventListener(STAFF_EXPIRED, onExpired);
+    return () => window.removeEventListener(STAFF_EXPIRED, onExpired);
+  }, [logout]);
   const admin = session?.role === 'ADMIN';
 
   return (
@@ -58,7 +69,10 @@ export default function Barista() {
       </section>
       <section className="section container barista">
         {!session ? (
-          <StaffLogin onLogin={(s) => { staffSession.set(s); setSession(s); }} />
+          <>
+            {expired && <p className="notice notice--error">Votre connexion a expiré (elle dure 12 heures). Reconnectez-vous pour continuer.</p>}
+            <StaffLogin onLogin={(s) => { staffSession.set(s); setSession(s); setExpired(false); }} />
+          </>
         ) : (
           <>
             <div className="barista__bar">
@@ -74,6 +88,7 @@ export default function Barista() {
                       <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Tableau de bord</button>
                       <button className={tab === 'menu' ? 'active' : ''} onClick={() => setTab('menu')}>Menu & prix</button>
                       <button className={tab === 'weekly' ? 'active' : ''} onClick={() => setTab('weekly')}>Pub de la semaine</button>
+                      <button className={tab === 'raffle' ? 'active' : ''} onClick={() => setTab('raffle')}>Tombola</button>
                       <button className={tab === 'partners' ? 'active' : ''} onClick={() => setTab('partners')}>Partenaires</button>
                     </>
                   )}
@@ -88,6 +103,7 @@ export default function Barista() {
             {admin && tab === 'menu' && <MenuAdmin />}
             {admin && tab === 'partners' && <PartnersAdmin />}
             {admin && tab === 'weekly' && <WeeklyAdsAdmin />}
+            {admin && tab === 'raffle' && <RaffleAdmin />}
             {tab === 'links' && <LinksAdmin />}
             {admin && tab === 'admin' && <Admin onAuthError={logout} />}
           </>
@@ -357,7 +373,7 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
         {today && (
           <div className="today">
             <div><strong>{today.redemptions}</strong><span>boissons validées aujourd’hui</span></div>
-            <div><strong>{today.activations}</strong><span>abonnements activés</span></div>
+            {SUBSCRIPTION_ENABLED && <div><strong>{today.activations}</strong><span>abonnements activés</span></div>}
             <div><strong>{today.stamps}</strong><span>tampons fidélité</span></div>
           </div>
         )}
@@ -397,7 +413,7 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
         ) : (
           <div className="counter__empty">
             <h2>Scannez la carte du client</h2>
-            <p>Le client présente son QR code « Ma carte » (abonnement et fidélité) ou le code de son smoothie composé devant la caméra.
+            <p>Le client présente son QR code « Ma carte »{SUBSCRIPTION_ENABLED ? ' (abonnement et fidélité)' : ' (carte de fidélité)'} ou le code de son smoothie composé devant la caméra.
               Pas encore de carte ? Tapez son numéro ci-contre pour la créer.</p>
           </div>
         )}
@@ -432,6 +448,8 @@ function CustomerPanel({
   onLoyaltyUndo: () => void;
 }) {
   const active = card.status === 'ACTIVE';
+  // Abonnements masqués : plus de vente ni de renouvellement, une formule en cours reste utilisable jusqu'à sa fin
+  const sell = SUBSCRIPTION_ENABLED;
   const limitReached = active && card.maxPerDay > 0 && card.drinksToday >= card.maxPerDay;
   const chosen = plans.find((p) => p.code === planCode) ?? card.preferredPlan;
   const { unit, unitPlural } = card.plan;
@@ -441,9 +459,9 @@ function CustomerPanel({
         <div>
           <h2>{card.firstName || 'Client sans prénom'}</h2>
           <p>{card.phone} · client depuis le {fmtDate(card.memberSince)}</p>
-          {card.status !== 'NONE' && <p className="customer__plan">Formule {card.plan.name}</p>}
+          {card.status !== 'NONE' && (sell || active) && <p className="customer__plan">Formule {card.plan.name}</p>}
         </div>
-        <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>
+        {(sell || active) && <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>}
       </div>
 
       {active && (
@@ -452,9 +470,9 @@ function CustomerPanel({
           <span>sur {card.drinksTotal} {unitPlural}<br />expire le {fmtDate(card.expiresAt)} ({daysLeft(card.expiresAt)} j)</span>
         </div>
       )}
-      {card.status === 'EXPIRED' && <p className="customer__msg">Abonnement terminé le {fmtDate(card.expiresAt)}.</p>}
-      {card.status === 'EMPTY' && <p className="customer__msg">Toutes les boissons de la formule ({card.drinksTotal} {unitPlural}) ont été servies.</p>}
-      {card.status === 'NONE' && <p className="customer__msg">Pas d’abonnement. Si le client en prend un : encaissez la formule puis activez-la plus bas.</p>}
+      {sell && card.status === 'EXPIRED' && <p className="customer__msg">Abonnement terminé le {fmtDate(card.expiresAt)}.</p>}
+      {sell && card.status === 'EMPTY' && <p className="customer__msg">Toutes les boissons de la formule ({card.drinksTotal} {unitPlural}) ont été servies.</p>}
+      {sell && card.status === 'NONE' && <p className="customer__msg">Pas d’abonnement. Si le client en prend un : encaissez la formule puis activez-la plus bas.</p>}
       {active && card.maxPerDay > 0 && (
         <p className={`customer__today ${limitReached ? 'customer__today--full' : ''}`}>
           Aujourd’hui : <b>{card.drinksToday} / {card.maxPerDay}</b> {card.maxPerDay > 1 ? unitPlural : unit}
@@ -465,7 +483,7 @@ function CustomerPanel({
 
       <LoyaltyPanel card={card} busy={busy} onStamp={onStamp} onReward={onLoyaltyReward} onUndo={onLoyaltyUndo} />
 
-      {plans.length > 1 && (
+      {sell && plans.length > 1 && (
         <label className="plan-switch">
           Formule à {active ? 'renouveler' : 'activer'}
           <select value={planCode} onChange={(e) => onPlanChange(e.target.value)} disabled={busy}>
@@ -484,12 +502,12 @@ function CustomerPanel({
           <button className="btn btn--accent btn--xl" disabled={busy || limitReached} onClick={onRedeem}>
             {limitReached ? `Limite de ${card.maxPerDay} par jour atteinte` : `Valider 1 ${unit}`}
           </button>
-        ) : (
+        ) : sell ? (
           <button className={`btn ${card.status === 'NONE' ? 'btn--outline' : 'btn--accent btn--xl'}`} disabled={busy} onClick={onActivate}>
             {card.status === 'NONE' ? 'Activer' : 'Renouveler'} {chosen.name} — {chosen.price} DH encaissés
           </button>
-        )}
-        {active && (
+        ) : null}
+        {active && sell && (
           <button className="btn btn--outline btn--sm" disabled={busy} onClick={onActivate}>
             Renouveler par anticipation ({chosen.name}, {chosen.price} DH)
           </button>
@@ -776,7 +794,7 @@ function Admin({ onAuthError }: { onAuthError: () => void }) {
       )}
 
       <p className="admin__links">
-        <Link to="/affiche" className="btn btn--outline btn--sm">Affiche QR « Abonnement » à imprimer</Link>
+        {SUBSCRIPTION_ENABLED && <Link to="/affiche" className="btn btn--outline btn--sm">Affiche QR « Abonnement » à imprimer</Link>}
       </p>
 
       <h2>Carte de fidélité</h2>
@@ -909,7 +927,7 @@ function PushAdmin() {
             <option value="/menu">Menu</option>
             <option value="/ma-carte">Ma carte</option>
             <option value="/fidelite">Carte de fidélité</option>
-            <option value="/abonnement">Abonnement</option>
+            {SUBSCRIPTION_ENABLED && <option value="/abonnement">Abonnement</option>}
             <option value="/smoothie">Compose ton smoothie</option>
             <option value="/defi">Défi 10 secondes</option>
             <option value="/">Accueil</option>

@@ -16,7 +16,7 @@ import {
 } from '../api';
 import { IngredientThumb, JuiceTicket } from '../components/juice';
 import { LoyaltyStamps, RewardChoices, loyaltyText } from '../components/loyalty';
-import { BRAND } from '../config';
+import { BRAND, SUBSCRIPTION_ENABLED } from '../config';
 import { Header } from '../components/Layout';
 import { SignupForm } from './Subscribe';
 import PushToggle from '../components/PushToggle';
@@ -93,6 +93,7 @@ export default function MyCard() {
     setLoggedOut(true);
   }
 
+  const showSub = SUBSCRIPTION_ENABLED || card?.status === 'ACTIVE';
   return (
     <>
       <section className="app-top on-dark">
@@ -107,13 +108,14 @@ export default function MyCard() {
               {welcome && (
                 <p className="notice notice--ok">Votre carte est prête ✓ Envoyez-la sur WhatsApp pour l’avoir toujours sous la main.</p>
               )}
-              <div className={`member-card member-card--${card.status.toLowerCase()} ${flash ? 'member-card--flash' : ''}`}>
+              {/* Abonnements masqués : seule une formule encore en cours est montrée */}
+              <div className={`member-card member-card--${(showSub ? card.status : 'NONE').toLowerCase()} ${flash ? 'member-card--flash' : ''}`}>
                 <div className="member-card__top">
                   <div>
                     <img className="member-card__brand" src="/brand/logo-mark.png" alt="Kidima Coffee House" />
-                    <span className="member-card__label">{card.status === 'NONE' ? 'Carte Kidima' : `Formule ${card.plan.name}`}</span>
+                    <span className="member-card__label">{card.status === 'NONE' || !showSub ? 'Carte Kidima' : `Formule ${card.plan.name}`}</span>
                   </div>
-                  {card.status !== 'NONE' && <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>}
+                  {card.status !== 'NONE' && showSub && <span className={`badge badge--${card.status.toLowerCase()}`}>{STATUS_LABEL[card.status]}</span>}
                 </div>
                 <div className="member-card__qr">{qr ? <img src={qr} alt="Votre QR code Kidima" /> : <div className="qr-placeholder" />}</div>
                 <div className="member-card__name">
@@ -157,7 +159,7 @@ export default function MyCard() {
                 <RewardChoices />
               </div>
               <PushToggle />
-              <StatusHelp card={card} onPlanChange={setCard} />
+              {showSub && <StatusHelp card={card} onPlanChange={setCard} />}
               {error && <p className="form-error">{error}</p>}
               <HomeScreenTip />
               <JuiceFavorites />
