@@ -53,6 +53,16 @@ public class WeeklyAdController {
 				.body(img.data());
 	}
 
+	/** Photo d'une pub ; elle ne change jamais (une nouvelle photo a une nouvelle adresse). */
+	@GetMapping("/api/public/weekly-ad/photo/{photoId}")
+	ResponseEntity<byte[]> photo(@PathVariable long photoId) {
+		WeeklyAdImage img = ads.photo(photoId);
+		return ResponseEntity.ok()
+				.contentType(MediaType.parseMediaType(img.type()))
+				.cacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic())
+				.body(img.data());
+	}
+
 	// --- Administration ---
 
 	@GetMapping("/api/admin/weekly-ads")

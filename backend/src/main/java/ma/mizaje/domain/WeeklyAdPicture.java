@@ -5,7 +5,10 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/** Image d'une pub de la semaine, à part pour ne pas la charger avec la liste des pubs. */
+/**
+ * Affiche unique des pubs d'avant les photos multiples (voir WeeklyAdPhoto) : elle devient une photo comme les autres
+ * au prochain enregistrement de la pub.
+ */
 @Entity
 @Table(name = "weekly_ad_pictures")
 public class WeeklyAdPicture {
@@ -24,8 +27,6 @@ public class WeeklyAdPicture {
 		this.adId = adId;
 		this.data = data;
 	}
-
-	public void setData(byte[] data) { this.data = data; }
 
 	public byte[] getData() { return data; }
 }

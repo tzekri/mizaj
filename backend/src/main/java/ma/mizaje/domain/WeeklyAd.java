@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Pub de la semaine : une affiche (image en base, voir WeeklyAdPicture) mettant en avant un produit,
+ * Pub de la semaine : une ou plusieurs photos (voir WeeklyAdPhoto) mettant en avant un produit,
  * affichée sur la page /promo pendant sa période.
  */
 @Entity
@@ -39,7 +39,7 @@ public class WeeklyAd {
 	@Column(nullable = false)
 	private boolean active = true;
 
-	/** Type de l'image (ex. image/jpeg) ; null : pas encore d'image. */
+	/** Type de la première photo (ex. image/jpeg) ; null : pas encore d'image. */
 	@Column(length = 40)
 	private String imageType;
 

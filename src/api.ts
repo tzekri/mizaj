@@ -201,7 +201,8 @@ export type Raffle = { id: number; prize: string; firstTicket: number; lastTicke
 
 // --- Pub de la semaine (page /promo) ---
 
-export type WeeklyAdPublic = { id: number; title: string; description?: string; image: string; endsOn: string };
+/** images : les photos du produit, dans l'ordre, à faire défiler. */
+export type WeeklyAdPublic = { id: number; title: string; description?: string; images: string[]; endsOn: string };
 /** status : CURRENT (affichée, défile avec les autres pubs en cours), SCHEDULED, ENDED, PAUSED, NO_IMAGE. */
 export type WeeklyAd = {
   id: number;
@@ -212,9 +213,10 @@ export type WeeklyAd = {
   active: boolean;
   status: 'CURRENT' | 'SCHEDULED' | 'ENDED' | 'PAUSED' | 'NO_IMAGE';
   image?: string;
+  photos: { id: number; url: string }[];
 };
-/** image : absente pour garder l'affiche actuelle, sinon « data URL ». */
-export type WeeklyAdInput = { title: string; description?: string; startsOn: string; endsOn: string; active: boolean; image?: string };
+/** photos : toutes les photos dans l'ordre d'affichage, déjà enregistrées (id) ou nouvelles (data : « data URL »). */
+export type WeeklyAdInput = { title: string; description?: string; startsOn: string; endsOn: string; active: boolean; photos: { id?: number; data?: string }[] };
 
 // --- Défi « 10 secondes » ---
 

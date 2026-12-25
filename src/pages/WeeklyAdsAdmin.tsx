@@ -28,9 +28,12 @@ function nextWeek(ads: WeeklyAd[]): { startsOn: string; endsOn: string } {
   return { startsOn: iso(from), endsOn: iso(to) };
 }
 
-type Editing = { id?: number; form: WeeklyAdInput; preview?: string };
+const MAX_PHOTOS = 8;
+/** Photo du formulaire : déjà enregistrée (id) ou nouvelle (data) ; url : pour l'aperçu. */
+type Photo = { id?: number; data?: string; url: string };
+type Editing = { id?: number; form: Omit<WeeklyAdInput, 'photos'>; photos: Photo[] };
 
-/** Onglet « Pub de la semaine » : une affiche par semaine, affichée sur la page /promo. */
+/** Onglet « Pub de la semaine » : une ou plusieurs photos par produit, affichées sur la page /promo. */
 export default function WeeklyAdsAdmin() {
   const [ads, setAds] = useState<WeeklyAd[] | null>(null);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -45,7 +48,7 @@ export default function WeeklyAdsAdmin() {
   function startNew() {
     setError(null);
     setSaved(null);
-    setEditing({ form: { title: '', description: '', active: true, ...nextWeek(ads ?? []) } });
+    setEditing({ form: { title: '', description: '', active: true, ...nextWeek(ads ?? []) }, photos: [] });
   }
 
   async function remove(a: WeeklyAd) {
@@ -63,10 +66,10 @@ export default function WeeklyAdsAdmin() {
     <div className="weekly-admin">
       <h2>Pub de la semaine</h2>
       <p className="dash-note">
-        Une affiche par semaine pour mettre un produit en avant. Elle s’affiche en plein écran sur{' '}
+        Mettez un produit en avant avec une ou plusieurs photos (8 au maximum). Elles s’affichent en plein écran, l’une après l’autre, sur{' '}
         <a href="/promo" target="_blank" rel="noreferrer">la page /promo</a> (TV du coffee shop, lien à partager sur WhatsApp ou Instagram).
         Programmez les semaines à l’avance : la page passe toute seule à la suivante.
-        Plusieurs pubs sur les mêmes dates ? Elles défilent l’une après l’autre (10 secondes chacune).
+        Plusieurs pubs sur les mêmes dates ? Elles défilent aussi à la suite. Chaque photo reste 6 secondes, ou 10 secondes si le produit n’en a qu’une.
       </p>
       {error && !editing && <p className="form-error">{error}</p>}
       {saved && <p className="notice notice--ok">{saved}</p>}
@@ -85,13 +88,15 @@ export default function WeeklyAdsAdmin() {
             </div>
           ) : (
             <article key={a.id} className={`weekly-ad ${a.status === 'CURRENT' ? 'weekly-ad--current' : ''}`}>
-              <div className="weekly-ad__img">{a.image ? <img src={a.image} alt={a.title} /> : <span>Pas d’affiche</span>}</div>
+              <div className="weekly-ad__img">{a.image ? <img src={a.image} alt={a.title} /> : <span>Pas de photo</span>}
+                {a.photos.length > 1 && <em className="weekly-ad__count">📷 {a.photos.length} photos</em>}
+              </div>
               <div className="weekly-ad__body">
                 <h3>{a.title}</h3>
                 <small>du {day(a.startsOn)} au {day(a.endsOn)}</small>
                 <span><span className={`badge ${STATUS[a.status].css}`}>{STATUS[a.status].label}</span></span>
                 <div className="weekly-ad__actions">
-                  <button className="link" onClick={() => { setSaved(null); setError(null); setEditing({ id: a.id, form: { title: a.title, description: a.description ?? '', startsOn: a.startsOn, endsOn: a.endsOn, active: a.active }, preview: a.image }); }}>
+                  <button className="link" onClick={() => { setSaved(null); setError(null); setEditing({ id: a.id, form: { title: a.title, description: a.description ?? '', startsOn: a.startsOn, endsOn: a.endsOn, active: a.active }, photos: a.photos }); }}>
                     Modifier
                   </button>
                   <button className="link link--danger" onClick={() => remove(a)}>Supprimer</button>
@@ -106,21 +111,36 @@ export default function WeeklyAdsAdmin() {
 }
 
 function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEditing: (e: Editing | null) => void; onSaved: (message: string) => void }) {
-  const { id, form: f, preview } = editing;
+  const { id, form: f, photos } = editing;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const set = (patch: Partial<WeeklyAdInput>) => setEditing({ ...editing, form: { ...f, ...patch } });
+  const set = (patch: Partial<Editing['form']>) => setEditing({ ...editing, form: { ...f, ...patch } });
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files ?? []);
     e.target.value = '';
-    if (!file) return;
+    if (!files.length) return;
+    const free = MAX_PHOTOS - photos.length;
+    setError(files.length > free ? `${MAX_PHOTOS} photos au maximum : seules les ${free} premières ont été ajoutées.` : null);
+    setBusy(true);
     try {
-      const data = await shrink(file, 1800);
-      setEditing({ ...editing, form: { ...f, image: data }, preview: data });
+      const added: Photo[] = [];
+      for (const file of files.slice(0, free)) {
+        const data = await shrink(file, 1800);
+        added.push({ data, url: data });
+      }
+      setEditing({ ...editing, photos: [...photos, ...added] });
     } catch (err) {
       setError((err as Error).message);
+    } finally {
+      setBusy(false);
     }
+  }
+
+  function move(from: number, to: number) {
+    const next = [...photos];
+    next.splice(to, 0, ...next.splice(from, 1));
+    setEditing({ ...editing, photos: next });
   }
 
   async function submit(e: FormEvent) {
@@ -128,8 +148,9 @@ function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEdi
     setError(null);
     setBusy(true);
     try {
-      if (id) await api.updateWeeklyAd(id, f);
-      else await api.createWeeklyAd(f);
+      const input = { ...f, photos: photos.map((p) => (p.data ? { data: p.data } : { id: p.id })) };
+      if (id) await api.updateWeeklyAd(id, input);
+      else await api.createWeeklyAd(input);
       onSaved(`« ${f.title} » enregistrée ✓`);
     } catch (err) {
       setError((err as ApiError).message);
@@ -146,7 +167,7 @@ function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEdi
         <input value={f.title} required maxLength={60} placeholder="Affogato" onChange={(e) => set({ title: e.target.value })} />
       </label>
       <label>
-        Accroche (facultatif, sous l’affiche)
+        Accroche (facultatif, sous les photos)
         <input value={f.description ?? ''} maxLength={160} placeholder="Nouveau : glace vanille et espresso chaud" onChange={(e) => set({ description: e.target.value })} />
       </label>
       <label>
@@ -158,21 +179,35 @@ function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEdi
         <input type="date" required min={f.startsOn} value={f.endsOn} onChange={(e) => set({ endsOn: e.target.value })} />
       </label>
       <div className="form__full">
-        <span className="partner-form__label">Affiche (image verticale conseillée, comme un poster)</span>
+        <span className="partner-form__label">Photos ({photos.length}/{MAX_PHOTOS}) : elles défilent dans cet ordre. Format vertical conseillé, comme un poster.</span>
         <div className="pair-actions">
           <label className="btn btn--outline btn--sm">
-            {preview ? 'Changer l’affiche' : 'Choisir l’affiche'}
-            <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={pick} />
+            {photos.length ? '+ Ajouter des photos' : 'Choisir les photos'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden disabled={busy || photos.length >= MAX_PHOTOS} onChange={pick} />
           </label>
         </div>
-        {preview && <img className="weekly-form__preview" src={preview} alt="Aperçu de l’affiche" style={{ marginTop: 12 }} />}
+        {photos.length > 0 && (
+          <ol className="weekly-photos">
+            {photos.map((p, i) => (
+              <li key={`${i}-${p.id ?? p.url.length}`}>
+                <img src={p.url} alt={`Photo ${i + 1}`} />
+                <b>{i + 1}</b>
+                <div>
+                  <button type="button" disabled={busy || i === 0} onClick={() => move(i, i - 1)} aria-label={`Avancer la photo ${i + 1}`}>◀</button>
+                  <button type="button" disabled={busy} onClick={() => setEditing({ ...editing, photos: photos.filter((x) => x !== p) })} aria-label={`Retirer la photo ${i + 1}`}>✕</button>
+                  <button type="button" disabled={busy || i === photos.length - 1} onClick={() => move(i, i + 1)} aria-label={`Reculer la photo ${i + 1}`}>▶</button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
       <label className="check form__full">
         <input type="checkbox" checked={f.active} onChange={(e) => set({ active: e.target.checked })} /> Pub active
       </label>
       {error && <p className="form-error form__full">{error}</p>}
       <div className="form__full pair-actions">
-        <button className="btn btn--accent" disabled={busy || (!id && !f.image)}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
+        <button className="btn btn--accent" disabled={busy || photos.length === 0}>{busy ? 'Enregistrement…' : 'Enregistrer'}</button>
         <button type="button" className="btn btn--outline" onClick={() => setEditing(null)}>Annuler</button>
       </div>
     </form>

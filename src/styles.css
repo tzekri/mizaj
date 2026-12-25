@@ -1208,13 +1208,12 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .weekly-admin__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 18px 0; }
 .weekly-ad { background: var(--white); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 0 rgba(16, 40, 74, 0.06), 0 6px 20px rgba(16, 40, 74, 0.05); display: flex; flex-direction: column; }
 .weekly-ad--current { outline: 3px solid var(--green); }
-.weekly-ad__img { aspect-ratio: 4 / 5; background: var(--bg-cream); display: grid; place-items: center; color: var(--muted); }
+.weekly-ad__img { position: relative; aspect-ratio: 4 / 5; background: var(--bg-cream); display: grid; place-items: center; color: var(--muted); }
 .weekly-ad__img img { width: 100%; height: 100%; object-fit: cover; }
 .weekly-ad__body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .weekly-ad__body h3 { margin: 0; font-size: 1.05rem; }
 .weekly-ad__body small { color: var(--muted); }
 .weekly-ad__actions { margin-top: auto; display: flex; gap: 12px; flex-wrap: wrap; }
-.weekly-form__preview { max-width: 220px; border-radius: 12px; box-shadow: var(--shadow); }
 
 /* Onglet « Liens & QR » */
 .links-admin__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
@@ -1485,3 +1484,11 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .raffle-show .btn--ghost { background: transparent; color: var(--white); }
 .raffle-show { background: radial-gradient(circle at 50% 42%, #1f5490 0, #0f3260 38%, #071a33 80%); }
 .raffle-show:not(.raffle-show--done) .raffle-show__actions { display: none; }
+.weekly-ad__count { position: absolute; right: 8px; bottom: 8px; padding: 4px 10px; border-radius: 999px; background: rgba(11, 37, 69, 0.85); color: var(--white); font-size: 0.8rem; font-style: normal; font-weight: 600; }
+.weekly-photos { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 14px; margin: 14px 0 0; padding: 0; }
+.weekly-photos li { position: relative; overflow: hidden; border-radius: 12px; background: var(--bg-cream); box-shadow: var(--shadow); }
+.weekly-photos img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.weekly-photos b { position: absolute; top: 8px; left: 8px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bg-dark); color: var(--white); font-size: 0.85rem; }
+.weekly-photos div { display: flex; }
+.weekly-photos button { flex: 1; padding: 11px 0; border: 0; background: none; color: var(--ink); font-size: 1rem; cursor: pointer; }
+.weekly-photos button:disabled { opacity: 0.25; cursor: default; }
