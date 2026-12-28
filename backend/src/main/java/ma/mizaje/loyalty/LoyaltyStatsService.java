@@ -25,6 +25,8 @@ import ma.mizaje.web.dto.LoyaltyDtos.LoyalCustomer;
 import ma.mizaje.web.dto.LoyaltyDtos.LoyaltyDay;
 import ma.mizaje.web.dto.LoyaltyDtos.LoyaltyKpis;
 import ma.mizaje.web.dto.LoyaltyDtos.LoyaltyStats;
+import ma.mizaje.web.dto.LoyaltyDtos.StampEntry;
+import ma.mizaje.web.dto.LoyaltyDtos.StampLog;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -89,6 +91,26 @@ public class LoyaltyStatsService {
 		return new LoyaltyStats(from, to, shop, Loyalty.STAMPS_FOR_REWARD, REMIND_AFTER_DAYS,
 				kpis(inShop, firstEvent, from, to), kpis(inShop, firstEvent, prevFrom, prevTo),
 				daily(inShop, from, to), top(inShop, all, withPush), toRemind(inShop, all, withPush, now));
+	}
+
+	/** Journal des tampons d'une journée (heure du Maroc) ; date nulle : aujourd'hui. */
+	@Transactional(readOnly = true)
+	public StampLog log(LocalDate date) {
+		LocalDate day = date == null ? LocalDate.now(clock.withZone(zone)) : date;
+		List<LoyaltyEvent> all = events.findBetween(startOf(day), startOf(day.plusDays(1)));
+		List<LoyaltyEvent> valid = all.stream().filter(e -> e.getCancelledAt() == null).toList();
+		return new StampLog(day, Loyalty.STAMPS_FOR_REWARD,
+				valid.stream().mapToLong(LoyaltyEvent::getStamps).sum(),
+				valid.stream().filter(LoyaltyEvent::isRewardUsed).count(),
+				valid.stream().map(e -> e.getCustomer().getId()).distinct().count(),
+				all.stream().map(LoyaltyStatsService::entry).toList());
+	}
+
+	private static StampEntry entry(LoyaltyEvent e) {
+		int total = e.getStampsBefore() + e.getStamps();
+		return new StampEntry(e.getId(), e.getCreatedAt(), e.getCustomer().getFirstName(), PhoneNumbers.pretty(e.getCustomer().getPhone()),
+				e.getStamps(), e.isRewardUsed(), total % Loyalty.STAMPS_FOR_REWARD, total >= Loyalty.STAMPS_FOR_REWARD,
+				e.getStaff().getFullName(), e.getShop(), e.getCancelledAt() != null);
 	}
 
 	/** Relance un client par notification ; renvoie le nombre de téléphones visés (0 : il ne les a pas activées). */

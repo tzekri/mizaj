@@ -22,6 +22,7 @@ import ma.mizaje.domain.StaffUser;
 import ma.mizaje.push.PushService;
 import ma.mizaje.repo.CustomerRepository;
 import ma.mizaje.repo.LoyaltyEventRepository;
+import ma.mizaje.service.Loyalty;
 import ma.mizaje.web.dto.LoyaltyDtos.LoyaltyStats;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -52,6 +53,33 @@ class LoyaltyStatsServiceTest {
 		LoyaltyEventRepository repo = mock(LoyaltyEventRepository.class);
 		when(repo.findAllActiveWithCustomer()).thenReturn(events);
 		return new LoyaltyStatsService(repo, customers, push, Clock.fixed(NOW, ZONE), ZONE);
+	}
+
+	@Test
+	void dailyLogListsEveryOperationButDoesNotCountCancelledOnes() {
+		Customer sara = customer("Sara", Loyalty.STAMPS_FOR_REWARD - 1, 0);
+		LoyaltyEvent completing = new LoyaltyEvent(sara, OULFA, NOW, 2, false);
+		LoyaltyEvent mistake = new LoyaltyEvent(customer("Omar", 3, 0), OULFA, NOW.minusSeconds(60), 5, false);
+		mistake.cancel(NOW);
+		LoyaltyEvent reward = new LoyaltyEvent(customer("Nadia", 4, 1), OULFA, NOW.minusSeconds(90), 0, true);
+		long id = 1;
+		for (LoyaltyEvent e : List.of(completing, mistake, reward)) {
+			ReflectionTestUtils.setField(e, "id", id++);
+		}
+		LoyaltyEventRepository repo = mock(LoyaltyEventRepository.class);
+		when(repo.findBetween(TODAY.atStartOfDay(ZONE).toInstant(), TODAY.plusDays(1).atStartOfDay(ZONE).toInstant()))
+				.thenReturn(List.of(completing, mistake, reward));
+		var log = new LoyaltyStatsService(repo, mock(CustomerRepository.class), mock(PushService.class), Clock.fixed(NOW, ZONE), ZONE).log(null);
+
+		assertEquals(TODAY, log.date());
+		assertEquals(2, log.stamps());
+		assertEquals(1, log.rewards());
+		assertEquals(2, log.customers());
+		assertEquals(3, log.entries().size());
+		assertTrue(log.entries().get(0).completed());
+		assertEquals(1, log.entries().get(0).cardAfter());
+		assertTrue(log.entries().get(1).cancelled());
+		assertEquals(4, log.entries().get(2).cardAfter());
 	}
 
 	@Test

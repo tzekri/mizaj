@@ -31,6 +31,7 @@ import RaffleAdmin from './RaffleAdmin';
 import MenuAdmin from './MenuAdmin';
 import ChronoAdmin from './ChronoAdmin';
 import PartnersAdmin from './PartnersAdmin';
+import StampsAdmin from './StampsAdmin';
 import WeeklyAdsAdmin from './WeeklyAdsAdmin';
 import LinksAdmin from './LinksAdmin';
 import { IngredientThumb, JuiceGlass } from '../components/juice';
@@ -44,7 +45,7 @@ import { Header } from '../components/Layout';
 
 export default function Barista() {
   const [session, setSession] = useState<StaffSession | null>(staffSession.get());
-  const [tab, setTab] = useState<'counter' | 'dashboard' | 'admin' | 'menu' | 'partners' | 'weekly' | 'raffle' | 'links'>('counter');
+  const [tab, setTab] = useState<'counter' | 'dashboard' | 'stamps' | 'admin' | 'menu' | 'partners' | 'weekly' | 'raffle' | 'links'>('counter');
 
   const logout = useCallback(() => {
     staffSession.set(null);
@@ -86,6 +87,7 @@ export default function Barista() {
                   {admin && (
                     <>
                       <button className={tab === 'dashboard' ? 'active' : ''} onClick={() => setTab('dashboard')}>Tableau de bord</button>
+                      <button className={tab === 'stamps' ? 'active' : ''} onClick={() => setTab('stamps')}>Tampons</button>
                       <button className={tab === 'menu' ? 'active' : ''} onClick={() => setTab('menu')}>Menu & prix</button>
                       <button className={tab === 'weekly' ? 'active' : ''} onClick={() => setTab('weekly')}>Pub de la semaine</button>
                       <button className={tab === 'raffle' ? 'active' : ''} onClick={() => setTab('raffle')}>Tombola</button>
@@ -100,6 +102,7 @@ export default function Barista() {
             </div>
             {(tab === 'counter' || (!admin && tab !== 'links')) && <Counter onAuthError={logout} />}
             {admin && tab === 'dashboard' && <Dashboard onAuthError={logout} />}
+            {admin && tab === 'stamps' && <StampsAdmin />}
             {admin && tab === 'menu' && <MenuAdmin />}
             {admin && tab === 'partners' && <PartnersAdmin />}
             {admin && tab === 'weekly' && <WeeklyAdsAdmin />}

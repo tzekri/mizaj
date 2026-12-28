@@ -14,6 +14,10 @@ public interface LoyaltyEventRepository extends JpaRepository<LoyaltyEvent, Long
 	@Query("select e from LoyaltyEvent e join fetch e.customer where e.cancelledAt is null")
 	List<LoyaltyEvent> findAllActiveWithCustomer();
 
+	/** Opérations d'une journée, annulées comprises, de la plus récente à la plus ancienne. */
+	@Query("select e from LoyaltyEvent e join fetch e.customer join fetch e.staff where e.createdAt >= :from and e.createdAt < :to order by e.createdAt desc, e.id desc")
+	List<LoyaltyEvent> findBetween(Instant from, Instant to);
+
 	Optional<LoyaltyEvent> findFirstByCustomerAndCancelledAtIsNullOrderByCreatedAtDescIdDesc(Customer customer);
 
 	/** Tampons posés depuis `from` (tous coffee shops, ou celui du barista). */

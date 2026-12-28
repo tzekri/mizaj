@@ -29,6 +29,18 @@ public final class LoyaltyDtos {
 			long totalCards, long activeCards) {
 	}
 
+	/** Journal d'une journée. Les totaux ne comptent pas les opérations annulées, qui restent visibles dans entries. */
+	public record StampLog(LocalDate date, int goal, long stamps, long rewards, long customers, List<StampEntry> entries) {
+	}
+
+	/**
+	 * Une opération au comptoir : stamps tampons ajoutés, ou boisson offerte servie (reward).
+	 * cardAfter : tampons sur la carte juste après ; completed : ces tampons ont complété la carte.
+	 */
+	public record StampEntry(long id, Instant at, String firstName, String phone, int stamps, boolean reward, int cardAfter,
+			boolean completed, String staff, String shop, boolean cancelled) {
+	}
+
 	public record LoyaltyDay(LocalDate date, long stamps, long rewards) {
 	}
 

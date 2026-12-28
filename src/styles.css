@@ -1492,3 +1492,7 @@ a.qr-tile:hover, a.qr-tile:focus-visible { border-color: var(--accent); border-s
 .weekly-photos div { display: flex; }
 .weekly-photos button { flex: 1; padding: 11px 0; border: 0; background: none; color: var(--ink); font-size: 1rem; cursor: pointer; }
 .weekly-photos button:disabled { opacity: 0.25; cursor: default; }
+.stamp-day { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; }
+.stamp-day input { width: auto; padding: 9px 12px; border: 1px solid #e3d8cc; border-radius: 12px; background: var(--white); font: inherit; }
+.stamp-log__cancelled td { color: var(--muted); text-decoration: line-through; }
+.stamp-log__cancelled td:last-child { text-decoration: none; }

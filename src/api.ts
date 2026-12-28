@@ -135,6 +135,29 @@ export type LoyalCustomer = {
   lastVisit: string;
   push: boolean;
 };
+/** Journal des tampons d'une journée ; les totaux ne comptent pas les opérations annulées. */
+export type StampLog = {
+  date: string;
+  goal: number;
+  stamps: number;
+  rewards: number;
+  customers: number;
+  entries: {
+    id: number;
+    at: string;
+    firstName?: string;
+    phone: string;
+    stamps: number;
+    /** Boisson offerte servie (sinon : tampons ajoutés). */
+    reward: boolean;
+    /** Tampons sur la carte juste après ; completed : la carte a été complétée. */
+    cardAfter: number;
+    completed: boolean;
+    staff: string;
+    shop?: string;
+    cancelled: boolean;
+  }[];
+};
 export type LoyaltyStats = {
   from: string;
   to: string;
@@ -492,6 +515,7 @@ export const api = {
       undefined,
       staffSession.get()?.token,
     ),
+  stampLog: (date: string) => request<StampLog>('GET', `/api/admin/loyalty/log?date=${date}`, undefined, staffSession.get()?.token),
   loyaltyRemind: (customerId: number) =>
     request<{ devices: number }>('POST', `/api/admin/loyalty/${customerId}/remind`, undefined, staffSession.get()?.token),
   /** Télécharge un export CSV (le jeton est envoyé dans l'en-tête, pas dans l'URL). */
