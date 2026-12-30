@@ -92,6 +92,14 @@ public class CounterService {
 		return view(cards.findOrCreateAtCounter(rawPhone, firstName));
 	}
 
+	/** Corrige le nom du client ; sa carte, ses tampons et son QR code ne changent pas. */
+	@Transactional
+	public StaffCardView rename(long customerId, String firstName) {
+		Customer customer = loadCustomer(customerId);
+		customer.setFirstName(firstName.trim());
+		return view(customer);
+	}
+
 	/**
 	 * Boissons achetées : un tampon chacune. Toutes les {@link Loyalty#STAMPS_FOR_REWARD} boissons, la carte est complète
 	 * et une boisson offerte est créditée ; les tampons en trop commencent la carte suivante.

@@ -484,6 +484,8 @@ export const api = {
   today: () => request<Today>('GET', '/api/staff/today', undefined, staffSession.get()?.token),
   counterSignup: (phone: string, firstName?: string) =>
     request<StaffCard>('POST', '/api/staff/customers', { phone, firstName }, staffSession.get()?.token),
+  renameCustomer: (id: number, firstName: string) =>
+    request<StaffCard>('POST', `/api/staff/customers/${id}/name`, { firstName }, staffSession.get()?.token),
   stamp: (id: number, count: number, force = false) =>
     request<StaffCard>('POST', `/api/staff/customers/${id}/stamps`, { count, force }, staffSession.get()?.token),
   loyaltyReward: (id: number) =>

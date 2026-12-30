@@ -116,6 +116,10 @@ public final class Dtos {
 	public record CounterSignupRequest(@NotBlank String phone, @Size(max = 60) String firstName) {
 	}
 
+	/** Nom du client corrigé au comptoir. */
+	public record RenameCustomerRequest(@NotBlank @Size(max = 60) String firstName) {
+	}
+
 	public record ScanRequest(@NotBlank String token) {
 	}
 

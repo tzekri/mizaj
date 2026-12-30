@@ -421,6 +421,9 @@ h1, h2, h3 { line-height: 1.15; margin: 0 0 0.5em; }
 .recovery small { color: var(--muted); font-size: 0.78rem; }
 .sub-form .otp-input { margin-top: 6px; }
 .anchor { scroll-margin-top: 16px; height: 0; margin: -16px 0 0; }
+/* Nom du client modifié sur sa fiche */
+.customer__rename { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 8px; }
+.customer__rename input { flex: 1 1 180px; min-width: 0; padding: 10px 12px; border: 1px solid #d9cdc0; border-radius: 10px; font: inherit; font-weight: 600; }
 .counter__empty { border: 2px dashed #e6dcd2; border-radius: var(--radius); padding: 48px 32px; text-align: center; color: var(--muted); }
 .counter__empty h2 { color: var(--ink); }
 .customer { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 28px; border-top: 6px solid #e6dcd2; }

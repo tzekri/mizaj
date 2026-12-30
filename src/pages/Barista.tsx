@@ -294,6 +294,11 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
     run(() => api.undo(card.undoableRedemptionId!), (c) => `Validation annulée — reste ${c.drinksLeft} / ${c.drinksTotal} (${c.plan.unitPlural}).`);
   }
 
+  function rename(firstName: string) {
+    if (!card) return;
+    run(() => api.renameCustomer(card.customerId, firstName), (c) => `Nom modifié ✓ — ${c.firstName}.`);
+  }
+
   function stamp(count: number) {
     if (!card) return;
     run(
@@ -412,6 +417,7 @@ function Counter({ onAuthError }: { onAuthError: () => void }) {
             onStamp={stamp}
             onLoyaltyReward={loyaltyReward}
             onLoyaltyUndo={loyaltyUndo}
+              onRename={rename}
           />
         ) : (
           <div className="counter__empty">
@@ -437,6 +443,7 @@ function CustomerPanel({
   onStamp,
   onLoyaltyReward,
   onLoyaltyUndo,
+  onRename,
 }: {
   card: StaffCard;
   busy: boolean;
@@ -449,6 +456,7 @@ function CustomerPanel({
   onStamp: (count: number) => void;
   onLoyaltyReward: () => void;
   onLoyaltyUndo: () => void;
+  onRename: (firstName: string) => void;
 }) {
   const active = card.status === 'ACTIVE';
   // Abonnements masqués : plus de vente ni de renouvellement, une formule en cours reste utilisable jusqu'à sa fin
@@ -460,7 +468,7 @@ function CustomerPanel({
     <div className={`customer customer--${card.status.toLowerCase()}`}>
       <div className="customer__head">
         <div>
-          <h2>{card.firstName || 'Client sans prénom'}</h2>
+          <CustomerName card={card} busy={busy} onRename={onRename} />
           <p>{card.phone} · client depuis le {fmtDate(card.memberSince)}</p>
           {card.status !== 'NONE' && (sell || active) && <p className="customer__plan">Formule {card.plan.name}</p>}
         </div>
@@ -521,6 +529,37 @@ function CustomerPanel({
         )}
       </div>
     </div>
+  );
+}
+
+/** Nom du client, modifiable sur place (faute de frappe, carte créée sans prénom…). */
+function CustomerName({ card, busy, onRename }: { card: StaffCard; busy: boolean; onRename: (firstName: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  useEffect(() => setDraft(null), [card.customerId, card.firstName]);
+  if (draft === null) {
+    return (
+      <>
+        <h2>{card.firstName || 'Client sans prénom'}</h2>
+        <button type="button" className="link" disabled={busy} onClick={() => setDraft(card.firstName ?? '')}>
+          ✏️ {card.firstName ? 'Modifier le nom' : 'Ajouter le nom'}
+        </button>
+      </>
+    );
+  }
+  const name = draft.trim();
+  return (
+    <form
+      className="customer__rename"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (name === card.firstName) setDraft(null);
+        else onRename(name);
+      }}
+    >
+      <input aria-label="Nom du client" maxLength={60} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus />
+      <button className="btn btn--accent btn--sm" disabled={busy || !name}>Enregistrer</button>
+      <button type="button" className="link" disabled={busy} onClick={() => setDraft(null)}>Annuler</button>
+    </form>
   );
 }
 

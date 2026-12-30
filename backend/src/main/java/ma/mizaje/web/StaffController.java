@@ -13,6 +13,7 @@ import ma.mizaje.otp.OtpService;
 import ma.mizaje.repo.CustomerRepository;
 import ma.mizaje.web.dto.Dtos.RecoveryCodeView;
 import ma.mizaje.web.dto.Dtos.RedeemRequest;
+import ma.mizaje.web.dto.Dtos.RenameCustomerRequest;
 import ma.mizaje.web.dto.Dtos.ScanRequest;
 import ma.mizaje.web.dto.Dtos.StaffCardView;
 import ma.mizaje.web.dto.Dtos.StaffLoginRequest;
@@ -89,6 +90,11 @@ public class StaffController {
 	@PostMapping("/api/staff/customers")
 	StaffCardView signup(@Valid @RequestBody CounterSignupRequest req) {
 		return counter.signupAtCounter(req.phone(), req.firstName());
+	}
+
+	@PostMapping("/api/staff/customers/{id}/name")
+	StaffCardView rename(@PathVariable long id, @Valid @RequestBody RenameCustomerRequest req) {
+		return counter.rename(id, req.firstName());
 	}
 
 	@PostMapping("/api/staff/customers/{id}/stamps")

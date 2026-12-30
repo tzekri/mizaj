@@ -83,6 +83,16 @@ class CounterLoyaltyTest {
 	}
 
 	@Test
+	void renamingKeepsTheCardAndItsStamps() {
+		customer.setLoyaltyStamps(6);
+		var card = counter.rename(1L, "  Sarah ");
+		assertEquals("Sarah", card.firstName());
+		assertEquals(6, card.loyalty().stamps());
+		assertEquals("TOKEN", customer.getQrToken());
+		assertThrows(ApiException.class, () -> counter.rename(2L, "Inconnu"));
+	}
+
+	@Test
 	void aSecondStampWithinTwoMinutesAsksForConfirmation() {
 		counter.stamp(1L, 7L, 1, false);
 		var recent = assertThrows(ApiException.class, () -> counter.stamp(1L, 7L, 1, false));
