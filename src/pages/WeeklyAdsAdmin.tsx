@@ -126,7 +126,7 @@ function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEdi
     try {
       const added: Photo[] = [];
       for (const file of files.slice(0, free)) {
-        const data = await shrink(file, 1800);
+        const data = await shrink(file, 2160);
         added.push({ data, url: data });
       }
       setEditing({ ...editing, photos: [...photos, ...added] });
@@ -163,7 +163,7 @@ function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEdi
     <form className="form new-staff weekly-form" onSubmit={submit}>
       <h3 className="form__full">{id ? `Modifier « ${f.title} »` : 'Nouvelle pub de la semaine'}</h3>
       <label>
-        Produit mis en avant
+        Produit mis en avant (affiché en grand sur la TV)
         <input value={f.title} required maxLength={60} placeholder="Affogato" onChange={(e) => set({ title: e.target.value })} />
       </label>
       <label>
@@ -179,7 +179,7 @@ function WeeklyForm({ editing, setEditing, onSaved }: { editing: Editing; setEdi
         <input type="date" required min={f.startsOn} value={f.endsOn} onChange={(e) => set({ endsOn: e.target.value })} />
       </label>
       <div className="form__full">
-        <span className="partner-form__label">Photos ({photos.length}/{MAX_PHOTOS}) : elles défilent dans cet ordre. Format vertical conseillé, comme un poster.</span>
+        <span className="partner-form__label">Photos ({photos.length}/{MAX_PHOTOS}) : elles défilent dans cet ordre. La page /promo s’adapte à la TV : une affiche au format 16:9 remplit tout l’écran, les autres photos s’affichent en grand avec le nom du produit et l’accroche à côté.</span>
         <div className="pair-actions">
           <label className="btn btn--outline btn--sm">
             {photos.length ? '+ Ajouter des photos' : 'Choisir les photos'}
